@@ -1,95 +1,595 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EuroSchool Clock</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EuroSchool Smartboard Clock</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans (clean geometric sans matching EuroSchool wordmark) & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    body {
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: radial-gradient(circle at top, #00478f 0%, #002244 100%);
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      user-select: none;
-      overflow: hidden;
-    }
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        euro: {
+                            indigo: '#26328C',
+                            cyan: '#008FD5',
+                            sky: '#38BDF8',
+                            slate: '#071326',
+                            navy: '#0D2142',
+                            gold: '#FBBF24'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
 
-    .brand {
-      font-size: clamp(1.2rem, 2.5vw, 2rem);
-      font-weight: 700;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: #00aeef;
-      margin-bottom: 1.5rem;
-    }
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 24%, #0D2142 0%, #091830 58%, #071326 100%);
+            overflow: hidden;
+            user-select: none;
+        }
 
-    .clock {
-      font-size: clamp(5rem, 16vw, 15rem);
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: baseline;
-      gap: 0.15em;
-    }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
 
-    .ampm {
-      font-size: clamp(1.8rem, 4vw, 3.8rem);
-      font-weight: 700;
-      color: #fbbf24;
-    }
+        /* Subtle rhythmic colon pulse */
+        @keyframes colonPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.95); }
+        }
+        .colon-animate {
+            display: inline-block;
+            animation: colonPulse 1s ease-in-out infinite;
+        }
 
-    .date {
-      margin-top: 1.5rem;
-      font-size: clamp(1.3rem, 3vw, 2.4rem);
-      font-weight: 500;
-      color: #cbd5e1;
-      letter-spacing: 0.04em;
-    }
-  </style>
+        /* Soft ambient floating glows */
+        @keyframes floatSlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(28px, -28px) scale(1.06); }
+        }
+        .ambient-glow {
+            animation: floatSlow 15s ease-in-out infinite;
+        }
+
+        /* Discrete corner controls fade out gently when idle */
+        .corner-controls {
+            opacity: 0.25;
+            transition: opacity 0.35s ease, transform 0.2s ease;
+        }
+        body:hover .corner-controls,
+        .corner-controls:focus-within,
+        .corner-controls:active {
+            opacity: 1;
+        }
+    </style>
 </head>
-<body>
-  <div class="brand">EuroSchool</div>
+<body class="h-screen w-screen text-white flex flex-col items-center justify-center relative p-4 sm:p-8">
 
-  <div class="clock">
-    <span id="time">12:00:00</span>
-    <span class="ampm" id="ampm">PM</span>
-  </div>
+    <!-- Subtle Ambient Background Glows -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div class="ambient-glow absolute -top-28 left-1/4 w-[28rem] h-[28rem] rounded-full bg-euro-cyan/15 blur-3xl"></div>
+        <div class="ambient-glow absolute -bottom-32 right-1/4 w-[30rem] h-[30rem] rounded-full bg-euro-indigo/25 blur-3xl" style="animation-delay: -7s;"></div>
+    </div>
 
-  <div class="date" id="date">Loading...</div>
+    <!-- Interactive Petal Confetti / Sparkle Overlay Canvas -->
+    <canvas id="sparkle-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-30"></canvas>
 
-  <script>
-    function updateClock() {
-      const now = new Date();
+    <!-- Main Centerpiece Container -->
+    <main class="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center gap-2 sm:gap-4">
 
-      let hours = now.getHours();
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      const seconds = String(now.getSeconds()).padStart(2, '0');
-      const ampm = hours >= 12 ? 'PM' : 'AM';
+        <!-- Animated Waving EuroSchool Flag Canvas -->
+        <div class="relative flex flex-col items-center group cursor-pointer" id="flag-wrapper" title="Click flag or press Spacebar for a breeze!">
+            <canvas id="flag-canvas" class="w-[290px] h-[185px] sm:w-[370px] sm:h-[235px] md:w-[430px] md:h-[272px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-[1.02]"></canvas>
+            <span class="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-sky-200/40 group-hover:text-euro-sky transition-colors -mt-2">
+                Click flag or press Space for a breeze
+            </span>
+        </div>
 
-      hours = hours % 12 || 12;
-      hours = String(hours).padStart(2, '0');
+        <!-- Crisp Digital Time Display -->
+        <div class="flex items-baseline justify-center font-mono font-extrabold tracking-tight leading-none my-1 sm:my-2">
+            <span id="clock-hours" class="text-[4.6rem] sm:text-[8.2rem] md:text-[10.2rem] lg:text-[12rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">12</span>
+            <span class="text-[4rem] sm:text-[7.2rem] md:text-[9.2rem] lg:text-[10.5rem] text-euro-cyan colon-animate mx-1 sm:mx-2">:</span>
+            <span id="clock-minutes" class="text-[4.6rem] sm:text-[8.2rem] md:text-[10.2rem] lg:text-[12rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">00</span>
 
-      document.getElementById('time').textContent = `${hours}:${minutes}:${seconds}`;
-      document.getElementById('ampm').textContent = ampm;
+            <!-- Seconds & AM/PM Stack -->
+            <div class="flex flex-col items-start justify-center ml-3 sm:ml-6 self-center gap-1.5 sm:gap-3">
+                <span id="clock-ampm" class="px-3 py-1 sm:px-4 sm:py-1.5 rounded-xl bg-euro-cyan text-white font-sans text-lg sm:text-3xl md:text-4xl font-extrabold tracking-wider shadow-[0_6px_20px_rgba(0,143,213,0.4)]">
+                    AM
+                </span>
+                <span id="clock-seconds" class="text-2xl sm:text-5xl md:text-6xl font-bold text-sky-300 tabular-nums">
+                    00
+                </span>
+            </div>
+        </div>
 
-      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-      document.getElementById('date').textContent = now.toLocaleDateString('en-IN', options);
-    }
+        <!-- Clean Formatted Date Pill -->
+        <div class="inline-flex items-center gap-2.5 sm:gap-3.5 px-5 py-2 sm:px-7 sm:py-3 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-xl">
+            <span id="day-name" class="text-sm sm:text-xl md:text-2xl font-extrabold uppercase tracking-widest text-euro-sky">
+                Wednesday
+            </span>
+            <span class="w-1.5 h-1.5 rounded-full bg-euro-cyan"></span>
+            <span id="date-text" class="text-sm sm:text-xl md:text-2xl font-semibold text-white/95 tracking-wide">
+                16 December 2026
+            </span>
+        </div>
 
-    updateClock();
-    setInterval(updateClock, 1000);
-  </script>
+    </main>
+
+    <!-- Discrete Corner Utility Buttons (EduVids, 12H/24H & Fullscreen) -->
+    <div class="corner-controls fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2">
+        <button onclick="openEduVids(event)" id="btn-eduvids" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-euro-cyan/90 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 hover:text-white transition-all cursor-pointer shadow-lg" title="Open EduVids Classroom Portal">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-euro-sky group-hover:text-white fill-current" viewBox="0 0 24 24">
+                <path d="M8 5.14v14l11-7-11-7z"/>
+            </svg>
+            <span>EduVids</span>
+        </button>
+        <button onclick="toggleFormat()" id="btn-format" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 transition-all cursor-pointer">
+            12H
+        </button>
+        <button onclick="toggleFullScreen()" id="btn-fullscreen" class="p-2.5 rounded-xl bg-white/10 hover:bg-euro-cyan hover:text-white border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Fullscreen (F11)">
+            <svg id="icon-fs-enter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <svg id="icon-fs-exit" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- EduVids Classroom Learning Portal Modal -->
+    <div id="eduvids-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200" onclick="if(event.target === this) closeEduVids()">
+        <div class="relative w-full max-w-4xl rounded-2xl bg-[#0D2142] border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden">
+            <!-- Official Modal Header -->
+            <div class="flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-[#26328C] to-[#008FD5] border-b border-white/15">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-white">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                            <path d="M8 5.14v14l11-7-11-7z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm sm:text-lg font-extrabold tracking-wide text-white leading-tight">
+                            EduVids — EuroSchool Classroom Learning Portal
+                        </h2>
+                        <p class="text-[11px] sm:text-xs font-medium text-sky-100/85">
+                            Interactive Smartboard Media Stream • Discover Yourself
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeEduVids()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-colors cursor-pointer" title="Close Portal (ESC)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Responsive 16:9 Video Container -->
+            <div class="relative w-full aspect-video bg-black">
+                <iframe
+                    id="eduvids-iframe"
+                    class="w-full h-full border-0"
+                    src=""
+                    title="EduVids — EuroSchool Classroom Learning Portal"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 1. REAL-TIME SYSTEM CLOCK & EDUVIDS PORTAL CONTROLS
+         */
+        let is24Hour = false;
+
+        function openEduVids(event) {
+            const modal = document.getElementById('eduvids-modal');
+            const iframe = document.getElementById('eduvids-iframe');
+            iframe.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Celebratory wind gust and petal burst on the EuroSchool flag
+            triggerWindGust(event ? event.clientX : undefined, event ? event.clientY : undefined);
+        }
+
+        function closeEduVids() {
+            const modal = document.getElementById('eduvids-modal');
+            const iframe = document.getElementById('eduvids-iframe');
+            iframe.src = ''; // Immediately stops audio and playback
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateClock() {
+            const now = new Date();
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+
+            document.getElementById('day-name').textContent = days[now.getDay()];
+            document.getElementById('date-text').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampmEl = document.getElementById('clock-ampm');
+
+            if (is24Hour) {
+                ampmEl.classList.add('hidden');
+            } else {
+                ampmEl.classList.remove('hidden');
+                ampmEl.textContent = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+            }
+
+            document.getElementById('clock-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('clock-minutes').textContent = minutes;
+            document.getElementById('clock-seconds').textContent = seconds;
+        }
+
+        function toggleFormat() {
+            is24Hour = !is24Hour;
+            document.getElementById('btn-format').textContent = is24Hour ? '24H' : '12H';
+            updateClock();
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const isFS = !!document.fullscreenElement;
+            document.getElementById('icon-fs-enter').classList.toggle('hidden', isFS);
+            document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFS);
+        });
+
+
+        /**
+         * 2. EXACT EUROSCHOOL LOGO & WAVING FLAG PHYSICS (HTML5 CANVAS)
+         * Recreates the 12-petal alternating indigo (#26328C) and cyan (#008FD5)
+         * geometric pinwheel rosette, "EuroSchool" wordmark, and "Discover Yourself"
+         * tagline on a crisp white cloth banner with slice-by-slice sine-wave physics.
+         */
+        const flagCanvas = document.getElementById('flag-canvas');
+        const flagCtx = flagCanvas.getContext('2d');
+
+        const LOGICAL_W = 440;
+        const LOGICAL_H = 280;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        flagCanvas.width = LOGICAL_W * dpr;
+        flagCanvas.height = LOGICAL_H * dpr;
+        flagCtx.scale(dpr, dpr);
+
+        // Offscreen buffer holding the flat crisp white EuroSchool flag
+        const FLAG_W = 320;
+        const FLAG_H = 205;
+        const offscreen = document.createElement('canvas');
+        offscreen.width = FLAG_W * dpr;
+        offscreen.height = FLAG_H * dpr;
+        const octx = offscreen.getContext('2d');
+        octx.scale(dpr, dpr);
+
+        const INDIGO = '#26328C';
+        const CYAN = '#008FD5';
+
+        /**
+         * Draws the exact 12-petal geometric pinwheel/rosette star burst
+         * with alternating royal indigo (#26328C) and bright cyan (#008FD5) ribbons
+         * and a clean white star-shaped negative space center.
+         */
+        function drawEuroSchoolRosette(ctx, cx, cy, outerRadius) {
+            const petals = 12;
+            const innerRadius = outerRadius * 0.34;
+            const midRadius = outerRadius * 0.66;
+            const step = (Math.PI * 2) / petals;
+
+            // Layer 1: Draw the 6 bright cyan ribbons first (odd indices) so indigo overlaps cleanly
+            // Layer 2: Draw the 6 royal indigo ribbons (even indices) for authentic woven pinwheel depth
+            const passes = [
+                { parity: 1, color: CYAN },
+                { parity: 0, color: INDIGO }
+            ];
+
+            passes.forEach(({ parity, color }) => {
+                for (let i = 0; i < petals; i++) {
+                    if (i % 2 !== parity) continue;
+
+                    const baseAngle = i * step - Math.PI / 2;
+                    // Slanted chevron/parallelogram ribbon geometry radiating tangentially
+                    const p1 = {
+                        x: cx + Math.cos(baseAngle - 0.14) * innerRadius,
+                        y: cy + Math.sin(baseAngle - 0.14) * innerRadius
+                    };
+                    const p2 = {
+                        x: cx + Math.cos(baseAngle + 0.16) * midRadius,
+                        y: cy + Math.sin(baseAngle + 0.16) * midRadius
+                    };
+                    const p3 = {
+                        x: cx + Math.cos(baseAngle + 0.04) * outerRadius,
+                        y: cy + Math.sin(baseAngle + 0.04) * outerRadius
+                    };
+                    const p4 = {
+                        x: cx + Math.cos(baseAngle - 0.25) * (outerRadius * 0.72),
+                        y: cy + Math.sin(baseAngle - 0.25) * (outerRadius * 0.72)
+                    };
+
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.lineTo(p3.x, p3.y);
+                    ctx.lineTo(p4.x, p4.y);
+                    ctx.closePath();
+
+                    ctx.fillStyle = color;
+                    ctx.fill();
+
+                    // Hairline crisp white separation between overlapping woven ribbons
+                    ctx.lineWidth = 0.85;
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.stroke();
+                }
+            });
+
+            // Crisp white 12-point star negative-space hub in center
+            ctx.beginPath();
+            const starPoints = 12;
+            for (let i = 0; i < starPoints * 2; i++) {
+                const r = i % 2 === 0 ? innerRadius * 1.04 : innerRadius * 0.72;
+                const a = (i * Math.PI) / starPoints - Math.PI / 2;
+                const sx = cx + Math.cos(a) * r;
+                const sy = cy + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(sx, sy);
+                else ctx.lineTo(sx, sy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+        }
+
+        function drawOfficialEuroSchoolFlag() {
+            // Pure crisp white silk/cotton banner background
+            octx.fillStyle = '#FFFFFF';
+            octx.fillRect(0, 0, FLAG_W, FLAG_H);
+
+            // Subtle dual-tone bottom accent ribbon trim (Indigo & Cyan)
+            octx.fillStyle = INDIGO;
+            octx.fillRect(0, FLAG_H - 7, FLAG_W, 4);
+            octx.fillStyle = CYAN;
+            octx.fillRect(0, FLAG_H - 3, FLAG_W, 3);
+
+            // Subtle top hairline border for definition against sky glow
+            octx.fillStyle = 'rgba(38, 50, 140, 0.08)';
+            octx.fillRect(0, 0, FLAG_W, 2);
+
+            const centerX = FLAG_W / 2;
+
+            // 1. Official 12-Petal EuroSchool Rosette Emblem (Top Center)
+            drawEuroSchoolRosette(octx, centerX, 66, 48);
+
+            // 2. Bold Geometric "EuroSchool" Wordmark in Royal Indigo (#26328C)
+            octx.fillStyle = INDIGO;
+            octx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+            octx.textAlign = 'center';
+            octx.textBaseline = 'alphabetic';
+            octx.fillText('EuroSchool', centerX, 152);
+
+            // 3. Bold "Discover Yourself" Tagline in Royal Indigo (#26328C)
+            octx.fillStyle = INDIGO;
+            octx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
+            octx.fillText('Discover Yourself', centerX, 174);
+        }
+
+        // Render once fonts are ready (and immediately with fallback)
+        drawOfficialEuroSchoolFlag();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(drawOfficialEuroSchoolFlag);
+        }
+
+        // Flag Wave Animation Physics
+        let wavePhase = 0;
+        let windBoost = 0;
+
+        function renderWavingFlag() {
+            flagCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+            const poleX = 48;
+            const poleTopY = 20;
+            const poleBottomY = 266;
+            const flagStartX = poleX + 4;
+            const flagStartY = 36;
+
+            // Smoothly decay interactive wind gust back to steady gentle classroom breeze
+            windBoost *= 0.965;
+            const speed = 0.052 + windBoost * 0.095;
+            const amplitude = 8.0 + windBoost * 11.5;
+            wavePhase += speed;
+
+            // 1. Sleek Metallic Flagpole & Gold Finial
+            const poleGrad = flagCtx.createLinearGradient(poleX - 3, 0, poleX + 4, 0);
+            poleGrad.addColorStop(0, '#94A3B8');
+            poleGrad.addColorStop(0.45, '#F8FAFC');
+            poleGrad.addColorStop(1, '#475569');
+
+            flagCtx.fillStyle = poleGrad;
+            flagCtx.beginPath();
+            flagCtx.roundRect(poleX - 3, poleTopY, 6, poleBottomY - poleTopY, 3);
+            flagCtx.fill();
+
+            // Gold Finial Orb
+            const finialGrad = flagCtx.createRadialGradient(poleX - 2, poleTopY - 3, 1, poleX, poleTopY - 1, 8);
+            finialGrad.addColorStop(0, '#FEF08A');
+            finialGrad.addColorStop(0.5, '#FBBF24');
+            finialGrad.addColorStop(1, '#B45309');
+            flagCtx.fillStyle = finialGrad;
+            flagCtx.beginPath();
+            flagCtx.arc(poleX, poleTopY - 1, 7, 0, Math.PI * 2);
+            flagCtx.fill();
+
+            // 2. Slice-by-Slice Cloth Ripple Physics & Fabric Fold Shading
+            const sliceWidth = 2;
+            for (let x = 0; x < FLAG_W; x += sliceWidth) {
+                const progress = x / FLAG_W;
+
+                const primaryWave = Math.sin(x * 0.03 - wavePhase);
+                const secondaryWave = Math.cos(x * 0.062 - wavePhase * 1.3) * 0.22;
+                const combinedWave = primaryWave + secondaryWave;
+
+                // Left edge anchored cleanly to flagpole; wave grows toward free edge
+                const yOffset = combinedWave * amplitude * Math.pow(progress, 1.15);
+
+                // Subtle horizontal foreshortening as cloth curves in 3D space
+                const xCompress = x - (1 - Math.cos(combinedWave * 0.24)) * x * 0.055;
+
+                flagCtx.drawImage(
+                    offscreen,
+                    x * dpr, 0, sliceWidth * dpr, FLAG_H * dpr,
+                    flagStartX + xCompress, flagStartY + yOffset, sliceWidth + 0.65, FLAG_H
+                );
+
+                // Soft fabric crease shadows & specular highlights on white cloth
+                const slope = Math.cos(x * 0.03 - wavePhase);
+                if (slope > 0) {
+                    // Subtle warm-white sheen on crests
+                    flagCtx.fillStyle = `rgba(255, 255, 255, ${slope * 0.16 * progress})`;
+                } else {
+                    // Cool indigo-tinted cloth fold shadow in troughs
+                    flagCtx.fillStyle = `rgba(15, 28, 65, ${Math.abs(slope) * 0.16 * progress})`;
+                }
+                flagCtx.fillRect(flagStartX + xCompress, flagStartY + yOffset, sliceWidth + 0.65, FLAG_H);
+            }
+
+            requestAnimationFrame(renderWavingFlag);
+        }
+
+
+        /**
+         * 3. INTERACTIVE WIND GUST & ROSETTE PETAL CONFETTI BURST
+         */
+        const sparkleCanvas = document.getElementById('sparkle-canvas');
+        const sCtx = sparkleCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeSparkleCanvas() {
+            sparkleCanvas.width = window.innerWidth;
+            sparkleCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeSparkleCanvas);
+        resizeSparkleCanvas();
+
+        function spawnPetalConfetti(originX, originY) {
+            const palette = ['#008FD5', '#26328C', '#38BDF8', '#FFFFFF'];
+            for (let i = 0; i < 32; i++) {
+                const angle = (Math.random() * Math.PI * 1.3) - Math.PI * 0.65;
+                const speed = 2.8 + Math.random() * 6.8;
+                particles.push({
+                    x: originX + (Math.random() * 90 - 45),
+                    y: originY + (Math.random() * 70 - 35),
+                    vx: Math.cos(angle) * speed + 2.4,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    w: 6 + Math.random() * 6,
+                    h: 3 + Math.random() * 3,
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.18,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    alpha: 1,
+                    decay: 0.015 + Math.random() * 0.014
+                });
+            }
+        }
+
+        function animateSparkles() {
+            sCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.055; // Gentle floating gravity
+                p.vx *= 0.982;
+                p.rotation += p.vRot;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                // Draw slanted parallelogram ribbon petal matching the EuroSchool rosette
+                sCtx.save();
+                sCtx.translate(p.x, p.y);
+                sCtx.rotate(p.rotation);
+                sCtx.globalAlpha = p.alpha;
+                sCtx.fillStyle = p.color;
+                sCtx.beginPath();
+                sCtx.moveTo(-p.w / 2 + 2, -p.h / 2);
+                sCtx.lineTo(p.w / 2 + 2, -p.h / 2);
+                sCtx.lineTo(p.w / 2 - 2, p.h / 2);
+                sCtx.lineTo(-p.w / 2 - 2, p.h / 2);
+                sCtx.closePath();
+                sCtx.fill();
+                sCtx.restore();
+            }
+
+            requestAnimationFrame(animateSparkles);
+        }
+
+        function triggerWindGust(clientX, clientY) {
+            windBoost = Math.min(windBoost + 1.15, 2.3);
+            const rect = flagCanvas.getBoundingClientRect();
+            const burstX = clientX || (rect.left + rect.width * 0.55);
+            const burstY = clientY || (rect.top + rect.height * 0.48);
+            spawnPetalConfetti(burstX, burstY);
+        }
+
+        document.getElementById('flag-wrapper').addEventListener('click', (e) => {
+            triggerWindGust(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('eduvids-modal');
+            const isModalOpen = modal && !modal.classList.contains('hidden');
+
+            if (e.code === 'Escape' && isModalOpen) {
+                e.preventDefault();
+                closeEduVids();
+                return;
+            }
+
+            if (e.code === 'Space' && !isModalOpen) {
+                e.preventDefault();
+                triggerWindGust();
+            }
+        });
+
+        window.onload = function () {
+            updateClock();
+            setInterval(updateClock, 250);
+            renderWavingFlag();
+            animateSparkles();
+        };
+    </script>
 </body>
 </html>

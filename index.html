@@ -129,14 +129,28 @@
 
     </main>
 
-    <!-- Discrete Corner Utility Buttons (EduVids, 12H/24H & Fullscreen) -->
-    <div class="corner-controls fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2">
-        <button onclick="openEduVids(event)" id="btn-eduvids" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-euro-cyan/90 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 hover:text-white transition-all cursor-pointer shadow-lg" title="Open EduVids Classroom Portal">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-euro-sky group-hover:text-white fill-current" viewBox="0 0 24 24">
+    <!-- Creator Attribution Footer Badge -->
+    <footer class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 pointer-events-none">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-md shadow-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-euro-cyan"></span>
+            <span class="text-[11px] sm:text-xs font-semibold tracking-wider text-sky-200/75">
+                Made By Rudra Bhagat And Syon Nayak
+            </span>
+        </div>
+    </footer>
+
+    <!-- Top-Right Tia & Tofu Moral Stories Action Button -->
+    <div class="corner-controls fixed top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
+        <button onclick="openStoriesModal(event)" id="btn-stories" class="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-euro-cyan border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 hover:text-white transition-all cursor-pointer shadow-lg" title="Watch Tia & Tofu Moral Stories">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-euro-sky group-hover:text-white fill-current transition-colors" viewBox="0 0 24 24">
                 <path d="M8 5.14v14l11-7-11-7z"/>
             </svg>
-            <span>EduVids</span>
+            <span>Tia &amp; Tofu Moral Stories</span>
         </button>
+    </div>
+
+    <!-- Discrete Bottom-Right Utility Buttons (12H/24H & Fullscreen) -->
+    <div class="corner-controls fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2">
         <button onclick="toggleFormat()" id="btn-format" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 transition-all cursor-pointer">
             12H
         </button>
@@ -150,10 +164,10 @@
         </button>
     </div>
 
-    <!-- EduVids Classroom Learning Portal Modal -->
-    <div id="eduvids-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200" onclick="if(event.target === this) closeEduVids()">
-        <div class="relative w-full max-w-4xl rounded-2xl bg-[#0D2142] border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden">
-            <!-- Official Modal Header -->
+    <!-- Tia & Tofu Moral Stories Classroom Player Modal -->
+    <div id="stories-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200" onclick="if(event.target === this) closeStoriesModal()">
+        <div class="relative w-full max-w-4xl rounded-2xl bg-[#0D2142] border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col">
+            <!-- EuroSchool Header -->
             <div class="flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-[#26328C] to-[#008FD5] border-b border-white/15">
                 <div class="flex items-center gap-3">
                     <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-white">
@@ -162,28 +176,33 @@
                         </svg>
                     </span>
                     <div>
-                        <h2 class="text-sm sm:text-lg font-extrabold tracking-wide text-white leading-tight">
-                            EduVids — EuroSchool Classroom Learning Portal
+                        <h2 id="story-modal-title" class="text-sm sm:text-lg font-extrabold tracking-wide text-white leading-tight">
+                            Tia &amp; Tofu Moral Stories — T-Series Kids Hut
                         </h2>
-                        <p class="text-[11px] sm:text-xs font-medium text-sky-100/85">
-                            Interactive Smartboard Media Stream • Discover Yourself
+                        <p id="story-modal-subtitle" class="text-[11px] sm:text-xs font-medium text-sky-100/90">
+                            EuroSchool Smartboard Story Time • Discover Yourself
                         </p>
                     </div>
                 </div>
-                <button onclick="closeEduVids()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-colors cursor-pointer" title="Close Portal (ESC)">
+                <button onclick="closeStoriesModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-colors cursor-pointer" title="Close Story Player (ESC)">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
+            <!-- Episode Selector Bar -->
+            <div id="story-episode-bar" class="flex items-center gap-2 px-4 py-2.5 sm:px-6 bg-[#091830] border-b border-white/10 overflow-x-auto">
+                <!-- Populated dynamically via JS -->
+            </div>
+
             <!-- Responsive 16:9 Video Container -->
             <div class="relative w-full aspect-video bg-black">
                 <iframe
-                    id="eduvids-iframe"
+                    id="stories-iframe"
                     class="w-full h-full border-0"
                     src=""
-                    title="EduVids — EuroSchool Classroom Learning Portal"
+                    title="Tia & Tofu Moral Stories"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen>
                 </iframe>
@@ -193,25 +212,83 @@
 
     <script>
         /**
-         * 1. REAL-TIME SYSTEM CLOCK & EDUVIDS PORTAL CONTROLS
+         * 1. REAL-TIME SYSTEM CLOCK & TIA & TOFU MORAL STORIES CONTROLS
          */
         let is24Hour = false;
 
-        function openEduVids(event) {
-            const modal = document.getElementById('eduvids-modal');
-            const iframe = document.getElementById('eduvids-iframe');
-            iframe.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0';
+        // Curated real T-Series Kids Hut Tia & Tofu Moral Stories episodes
+        const TIA_TOFU_EPISODES = [
+            {
+                id: 'lOAOKmleIpM',
+                label: 'Top 5 Moral Stories',
+                fullTitle: 'Top 5 Moral Stories for Kids | Tia & Tofu Storytelling'
+            },
+            {
+                id: 'dv75_hYt-vo',
+                label: 'Best 5 Fables',
+                fullTitle: 'Best 5 Fables to Inspire and Entertain Kids | Tia & Tofu'
+            },
+            {
+                id: 'KvtmX1cVLp4',
+                label: 'Learning Stories',
+                fullTitle: 'Best 5 Moral Stories For Kids | Learning Stories | Tia & Tofu'
+            },
+            {
+                id: 'UujIDscPniQ',
+                label: 'Three Little Pigs',
+                fullTitle: 'Full Story Of Three Little Pigs | Tia & Tofu Moral Stories'
+            },
+            {
+                id: 'oBK3JAEcq3E',
+                label: 'Life Lessons',
+                fullTitle: 'Learning Lesson For Kids | English Moral Stories | Tia & Tofu'
+            }
+        ];
+
+        let currentEpisodeIndex = 0;
+
+        function renderEpisodeButtons() {
+            const bar = document.getElementById('story-episode-bar');
+            bar.innerHTML = TIA_TOFU_EPISODES.map((ep, idx) => {
+                const isActive = idx === currentEpisodeIndex;
+                const activeClasses = isActive
+                    ? 'bg-euro-cyan text-white border-euro-sky shadow-[0_4px_14px_rgba(0,143,213,0.4)]'
+                    : 'bg-white/[0.06] hover:bg-white/15 text-sky-200 border-white/10';
+                return `
+                    <button
+                        onclick="selectStoryEpisode(${idx})"
+                        class="shrink-0 px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer ${activeClasses}">
+                        ${idx + 1}. ${ep.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectStoryEpisode(index) {
+            currentEpisodeIndex = index;
+            const episode = TIA_TOFU_EPISODES[index];
+            const iframe = document.getElementById('stories-iframe');
+            const titleEl = document.getElementById('story-modal-title');
+
+            titleEl.textContent = episode.fullTitle;
+            iframe.src = `https://www.youtube-nocookie.com/embed/${episode.id}?autoplay=1&rel=0`;
+            renderEpisodeButtons();
+        }
+
+        function openStoriesModal(event) {
+            const modal = document.getElementById('stories-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            selectStoryEpisode(currentEpisodeIndex);
 
             // Celebratory wind gust and petal burst on the EuroSchool flag
             triggerWindGust(event ? event.clientX : undefined, event ? event.clientY : undefined);
         }
 
-        function closeEduVids() {
-            const modal = document.getElementById('eduvids-modal');
-            const iframe = document.getElementById('eduvids-iframe');
-            iframe.src = ''; // Immediately stops audio and playback
+        function closeStoriesModal() {
+            const modal = document.getElementById('stories-modal');
+            const iframe = document.getElementById('stories-iframe');
+            iframe.src = ''; // Immediately stops audio and video playback
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
@@ -569,12 +646,12 @@
         });
 
         document.addEventListener('keydown', (e) => {
-            const modal = document.getElementById('eduvids-modal');
+            const modal = document.getElementById('stories-modal');
             const isModalOpen = modal && !modal.classList.contains('hidden');
 
             if (e.code === 'Escape' && isModalOpen) {
                 e.preventDefault();
-                closeEduVids();
+                closeStoriesModal();
                 return;
             }
 
@@ -589,6 +666,7 @@
             setInterval(updateClock, 250);
             renderWavingFlag();
             animateSparkles();
+            renderEpisodeButtons();
         };
     </script>
 </body>

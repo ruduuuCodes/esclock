@@ -1,73 +1,176 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EuroSchool Smartboard Clock</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans (clean geometric sans matching EuroSchool wordmark) & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        euro: {
-                            indigo: '#26328C',
-                            cyan: '#008FD5',
-                            sky: '#38BDF8',
-                            slate: '#071326',
-                            navy: '#0D2142',
-                            gold: '#FBBF24'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Tailwind CSS CDN for responsive smartboard layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Plus Jakarta Sans (brand/UI) & JetBrains Mono (tabular clock numerals) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet" />
 
     <style>
+        /* Theme Design Tokens (Default: EuroSchool Classic) */
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 24%, #0D2142 0%, #091830 58%, #071326 100%);
+            --glow-1: rgba(0, 143, 213, 0.16);
+            --glow-2: rgba(38, 50, 140, 0.28);
+            --accent: #008FD5;
+            --accent-soft: #38BDF8;
+            --accent-glow: rgba(0, 143, 213, 0.42);
+            --ampm-bg: #008FD5;
+            --ampm-text: #FFFFFF;
+            --date-bg: rgba(255, 255, 255, 0.06);
+            --date-border: rgba(255, 255, 255, 0.15);
+            --modal-from: #26328C;
+            --modal-to: #008FD5;
+            --modal-surface: #0D2142;
+            --modal-bar: #091830;
+        }
+
+        /* Euro Rust: Warm terracotta, burnt copper & espresso ember */
+        body[data-theme="rust"] {
+            --bg-gradient: radial-gradient(circle at 50% 22%, #5C2414 0%, #34130A 58%, #1C0A05 100%);
+            --glow-1: rgba(234, 88, 12, 0.24);
+            --glow-2: rgba(180, 83, 9, 0.24);
+            --accent: #EA580C;
+            --accent-soft: #FDBA74;
+            --accent-glow: rgba(234, 88, 12, 0.45);
+            --ampm-bg: #EA580C;
+            --ampm-text: #FFF7ED;
+            --date-bg: rgba(251, 146, 60, 0.10);
+            --date-border: rgba(253, 186, 116, 0.22);
+            --modal-from: #7C2D12;
+            --modal-to: #EA580C;
+            --modal-surface: #2B1109;
+            --modal-bar: #1C0A05;
+        }
+
+        /* Euro Greenery: Lush forest pine, emerald & botanical sage */
+        body[data-theme="greenery"] {
+            --bg-gradient: radial-gradient(circle at 50% 22%, #0F4C36 0%, #082B1E 58%, #041710 100%);
+            --glow-1: rgba(16, 185, 129, 0.22);
+            --glow-2: rgba(132, 204, 22, 0.16);
+            --accent: #10B981;
+            --accent-soft: #6EE7B7;
+            --accent-glow: rgba(16, 185, 129, 0.42);
+            --ampm-bg: #059669;
+            --ampm-text: #ECFDF5;
+            --date-bg: rgba(52, 211, 153, 0.09);
+            --date-border: rgba(110, 231, 183, 0.22);
+            --modal-from: #065F46;
+            --modal-to: #10B981;
+            --modal-surface: #082B1E;
+            --modal-bar: #041710;
+        }
+
+        /* Euro Rumi: Mystical twilight indigo-plum & antique celestial gold */
+        body[data-theme="rumi"] {
+            --bg-gradient: radial-gradient(circle at 50% 20%, #3C1D63 0%, #211038 58%, #10061C 100%);
+            --glow-1: rgba(245, 197, 99, 0.18);
+            --glow-2: rgba(168, 85, 247, 0.26);
+            --accent: #F5C563;
+            --accent-soft: #FDE68A;
+            --accent-glow: rgba(245, 197, 99, 0.42);
+            --ampm-bg: #EAB308;
+            --ampm-text: #1A0B2E;
+            --date-bg: rgba(245, 197, 99, 0.09);
+            --date-border: rgba(253, 230, 138, 0.24);
+            --modal-from: #4C1D95;
+            --modal-to: #B45309;
+            --modal-surface: #1F1035;
+            --modal-bar: #120820;
+        }
+
+        /* Euro Christmas: Evergreen pine, festive ruby crimson & golden glow */
+        body[data-theme="christmas"] {
+            --bg-gradient: radial-gradient(circle at 50% 20%, #174431 0%, #0D291D 54%, #2B0D14 100%);
+            --glow-1: rgba(220, 38, 38, 0.22);
+            --glow-2: rgba(251, 191, 36, 0.18);
+            --accent: #EF4444;
+            --accent-soft: #FDE047;
+            --accent-glow: rgba(239, 68, 68, 0.45);
+            --ampm-bg: #DC2626;
+            --ampm-text: #FFFFFF;
+            --date-bg: rgba(255, 255, 255, 0.08);
+            --date-border: rgba(253, 224, 71, 0.26);
+            --modal-from: #991B1B;
+            --modal-to: #15803D;
+            --modal-surface: #102B1F;
+            --modal-bar: #0A1D15;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at 50% 24%, #0D2142 0%, #091830 58%, #071326 100%);
+            background: var(--bg-gradient);
             overflow: hidden;
             user-select: none;
+            transition: background 0.6s ease;
         }
 
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Subtle rhythmic colon pulse */
+        .theme-accent-text {
+            color: var(--accent);
+            transition: color 0.4s ease;
+        }
+        .theme-accent-soft {
+            color: var(--accent-soft);
+            transition: color 0.4s ease;
+        }
+        .theme-accent-bg {
+            background-color: var(--accent);
+            transition: background-color 0.4s ease;
+        }
+        .theme-ampm {
+            background-color: var(--ampm-bg);
+            color: var(--ampm-text);
+            box-shadow: 0 6px 20px var(--accent-glow);
+            transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .theme-date-pill {
+            background-color: var(--date-bg);
+            border-color: var(--date-border);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+
+        /* Gentle ambient breathing for background glow orbs */
+        @keyframes ambientDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.78; }
+            50% { transform: translate(18px, -14px) scale(1.08); opacity: 1; }
+        }
+        .ambient-glow {
+            animation: ambientDrift 14s ease-in-out infinite;
+        }
+
+        /* Soft pulsing clock colon */
         @keyframes colonPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.3; transform: scale(0.95); }
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.25; }
         }
         .colon-animate {
-            display: inline-block;
             animation: colonPulse 1s ease-in-out infinite;
         }
 
-        /* Soft ambient floating glows */
-        @keyframes floatSlow {
-            0%, 100% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(28px, -28px) scale(1.06); }
+        /* Active indicator pulse for Lehra Do audio */
+        @keyframes audioGlow {
+            0%, 100% { opacity: 0.75; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
         }
-        .ambient-glow {
-            animation: floatSlow 15s ease-in-out infinite;
+        .playing-pulse {
+            animation: audioGlow 0.9s ease-in-out infinite;
+            color: var(--accent-soft) !important;
         }
 
         /* Discrete corner controls fade out gently when idle */
         .corner-controls {
-            opacity: 0.25;
+            opacity: 0.42;
             transition: opacity 0.35s ease, transform 0.2s ease;
         }
         body:hover .corner-controls,
@@ -75,128 +178,174 @@
         .corner-controls:active {
             opacity: 1;
         }
+
+        /* Sleek scrollbar for episode bar */
+        .story-scroll::-webkit-scrollbar {
+            height: 5px;
+        }
+        .story-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 9999px;
+        }
     </style>
 </head>
-<body class="h-screen w-screen text-white flex flex-col items-center justify-center relative p-4 sm:p-8">
+<body data-theme="classic" class="h-screen w-screen text-white flex flex-col items-center justify-center relative p-4 sm:p-8">
 
     <!-- Subtle Ambient Background Glows -->
     <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div class="ambient-glow absolute -top-28 left-1/4 w-[28rem] h-[28rem] rounded-full bg-euro-cyan/15 blur-3xl"></div>
-        <div class="ambient-glow absolute -bottom-32 right-1/4 w-[30rem] h-[30rem] rounded-full bg-euro-indigo/25 blur-3xl" style="animation-delay: -7s;"></div>
+        <div class="ambient-glow absolute -top-28 left-1/4 w-[28rem] h-[28rem] rounded-full blur-3xl transition-colors duration-700" style="background: var(--glow-1);"></div>
+        <div class="ambient-glow absolute -bottom-32 right-1/4 w-[30rem] h-[30rem] rounded-full blur-3xl transition-colors duration-700" style="background: var(--glow-2); animation-delay: -7s;"></div>
     </div>
 
-    <!-- Interactive Petal Confetti / Sparkle Overlay Canvas -->
+    <!-- Interactive Petal Confetti & Theme Ambient Overlay Canvas -->
     <canvas id="sparkle-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-30"></canvas>
 
     <!-- Main Centerpiece Container -->
-    <main class="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center gap-2 sm:gap-4">
+    <main class="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center gap-2 sm:gap-3 pt-16 sm:pt-12">
 
         <!-- Animated Waving EuroSchool Flag Canvas -->
-        <div class="relative flex flex-col items-center group cursor-pointer" id="flag-wrapper" title="Click flag or press Spacebar for a breeze!">
-            <canvas id="flag-canvas" class="w-[290px] h-[185px] sm:w-[370px] sm:h-[235px] md:w-[430px] md:h-[272px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-[1.02]"></canvas>
-            <span class="text-[11px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-sky-200/40 group-hover:text-euro-sky transition-colors -mt-2">
-                Click flag or press Space for a breeze
+        <div class="relative flex flex-col items-center group cursor-pointer" id="flag-wrapper" title="Click flag or press Space for breeze & Lehra Do!">
+            <canvas id="flag-canvas" class="w-[270px] h-[172px] sm:w-[360px] sm:h-[228px] md:w-[420px] md:h-[266px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-[1.02]"></canvas>
+            <span id="flag-hint" class="text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-white/55 group-hover:text-white transition-colors -mt-1">
+                Click flag or press Space for breeze &amp; Lehra Do
             </span>
         </div>
 
         <!-- Crisp Digital Time Display -->
         <div class="flex items-baseline justify-center font-mono font-extrabold tracking-tight leading-none my-1 sm:my-2">
-            <span id="clock-hours" class="text-[4.6rem] sm:text-[8.2rem] md:text-[10.2rem] lg:text-[12rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">12</span>
-            <span class="text-[4rem] sm:text-[7.2rem] md:text-[9.2rem] lg:text-[10.5rem] text-euro-cyan colon-animate mx-1 sm:mx-2">:</span>
-            <span id="clock-minutes" class="text-[4.6rem] sm:text-[8.2rem] md:text-[10.2rem] lg:text-[12rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">00</span>
+            <span id="clock-hours" class="text-[4.4rem] sm:text-[8.0rem] md:text-[10.0rem] lg:text-[11.8rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">12</span>
+            <span class="text-[3.8rem] sm:text-[7.0rem] md:text-[9.0rem] lg:text-[10.3rem] theme-accent-text colon-animate mx-1 sm:mx-2">:</span>
+            <span id="clock-minutes" class="text-[4.4rem] sm:text-[8.0rem] md:text-[10.0rem] lg:text-[11.8rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">00</span>
 
             <!-- Seconds & AM/PM Stack -->
             <div class="flex flex-col items-start justify-center ml-3 sm:ml-6 self-center gap-1.5 sm:gap-3">
-                <span id="clock-ampm" class="px-3 py-1 sm:px-4 sm:py-1.5 rounded-xl bg-euro-cyan text-white font-sans text-lg sm:text-3xl md:text-4xl font-extrabold tracking-wider shadow-[0_6px_20px_rgba(0,143,213,0.4)]">
+                <span id="clock-ampm" class="theme-ampm px-3 py-1 sm:px-4 sm:py-1.5 rounded-xl font-sans text-lg sm:text-3xl md:text-4xl font-extrabold tracking-wider">
                     AM
                 </span>
-                <span id="clock-seconds" class="text-2xl sm:text-5xl md:text-6xl font-bold text-sky-300 tabular-nums">
+                <span id="clock-seconds" class="text-2xl sm:text-5xl md:text-6xl font-bold theme-accent-soft tabular-nums">
                     00
                 </span>
             </div>
         </div>
 
         <!-- Clean Formatted Date Pill -->
-        <div class="inline-flex items-center gap-2.5 sm:gap-3.5 px-5 py-2 sm:px-7 sm:py-3 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-xl">
-            <span id="day-name" class="text-sm sm:text-xl md:text-2xl font-extrabold uppercase tracking-widest text-euro-sky">
-                Wednesday
+        <div class="theme-date-pill inline-flex items-center gap-2.5 sm:gap-3.5 px-5 py-2 sm:px-7 sm:py-3 rounded-full border backdrop-blur-md shadow-xl">
+            <span id="day-name" class="text-sm sm:text-xl md:text-2xl font-extrabold uppercase tracking-widest theme-accent-soft">
+                Thursday
             </span>
-            <span class="w-1.5 h-1.5 rounded-full bg-euro-cyan"></span>
+            <span class="w-1.5 h-1.5 rounded-full theme-accent-bg"></span>
             <span id="date-text" class="text-sm sm:text-xl md:text-2xl font-semibold text-white/95 tracking-wide">
-                16 December 2026
+                17 December 2026
             </span>
         </div>
+
+        <!-- Subtle Theme Tagline (shown gracefully for themed modes) -->
+        <p id="theme-tagline" class="hidden text-[11px] sm:text-sm font-medium tracking-[0.14em] theme-accent-soft opacity-85 mt-0.5 italic"></p>
 
     </main>
 
     <!-- Creator Attribution Footer Badge -->
-    <footer class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 pointer-events-none">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 backdrop-blur-md shadow-md">
-            <span class="w-1.5 h-1.5 rounded-full bg-euro-cyan"></span>
-            <span class="text-[11px] sm:text-xs font-semibold tracking-wider text-sky-200/75">
-                Made By Rudra Bhagat And Syon Nayak
+    <footer class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 pointer-events-none max-w-[62vw] sm:max-w-none">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-md">
+            <span class="w-1.5 h-1.5 shrink-0 rounded-full theme-accent-bg"></span>
+            <span class="text-[10px] sm:text-xs font-semibold tracking-wide text-white/80 leading-snug">
+                Made By Rudra Bhagat, Syon Nayak And Mirza Ayan Ali Baig
             </span>
         </div>
     </footer>
 
-    <!-- Top-Right Tia & Tofu Moral Stories Action Button -->
-    <div class="corner-controls fixed top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
-        <button onclick="openStoriesModal(event)" id="btn-stories" class="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-euro-cyan border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 hover:text-white transition-all cursor-pointer shadow-lg" title="Watch Tia & Tofu Moral Stories">
-            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-euro-sky group-hover:text-white fill-current transition-colors" viewBox="0 0 24 24">
-                <path d="M8 5.14v14l11-7-11-7z"/>
-            </svg>
-            <span>Tia &amp; Tofu Moral Stories</span>
-        </button>
-    </div>
+    <!-- Top Starting Bar: Always-Visible Themes Tab (Left) & Tia & Tofu Stories (Right) -->
+    <header class="fixed top-3 left-3 right-3 sm:top-5 sm:left-6 sm:right-6 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+        <!-- Themes Tab Panel (Starts Expanded right on Load) -->
+        <nav class="pointer-events-auto flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-black/30 border border-white/15 backdrop-blur-md shadow-xl max-w-full" aria-label="Themes">
+            <button onclick="toggleThemesBar()" id="btn-themes-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer shrink-0" title="Show or hide themes">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 theme-accent-text" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 00-9 9c0 4.97 4.03 9 9 9 1.66 0 3-1.34 3-3 0-.77-.29-1.47-.78-2-.46-.5-.72-1.15-.72-1.85 0-1.52 1.23-2.75 2.75-2.75H18a3 3 0 003-3c0-4.42-4.03-8.4-9-8.4z"/>
+                    <circle cx="7.5" cy="11.5" r="1" fill="currentColor"/>
+                    <circle cx="10.5" cy="7.5" r="1" fill="currentColor"/>
+                    <circle cx="15" cy="7.8" r="1" fill="currentColor"/>
+                </svg>
+                <span>Themes</span>
+                <svg id="themes-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
 
-    <!-- Discrete Bottom-Right Utility Buttons (12H/24H & Fullscreen) -->
+            <div id="themes-tab-list" class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                <!-- Theme buttons populated dynamically via JS -->
+            </div>
+        </nav>
+
+        <!-- Top-Right Tia & Tofu Moral Stories Action Button -->
+        <div class="corner-controls pointer-events-auto flex items-center gap-2 ml-auto">
+            <button onclick="openStoriesModal(event)" id="btn-stories" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-white transition-all cursor-pointer shadow-lg" title="Watch Tia & Tofu Moral Stories">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 theme-accent-soft fill-current transition-colors" viewBox="0 0 24 24">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                </svg>
+                <span class="hidden sm:inline">Tia &amp; Tofu Moral Stories</span>
+                <span class="sm:hidden">Stories</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Discrete Bottom-Right Utility Buttons (Sound Toggle, 12H/24H & Fullscreen) -->
     <div class="corner-controls fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2">
-        <button onclick="toggleFormat()" id="btn-format" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-sky-100 transition-all cursor-pointer">
+        <button onclick="toggleSound()" id="btn-sound" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Lehra Do Flag Sound">
+            <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 theme-accent-soft" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-rose-300 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
+            </svg>
+        </button>
+        <button onclick="toggleFormat()" id="btn-format" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-white transition-all cursor-pointer" title="Switch between 12-hour and 24-hour time">
             12H
         </button>
-        <button onclick="toggleFullScreen()" id="btn-fullscreen" class="p-2.5 rounded-xl bg-white/10 hover:bg-euro-cyan hover:text-white border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Fullscreen (F11)">
-            <svg id="icon-fs-enter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+        <button onclick="toggleFullScreen()" id="btn-fullscreen" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Fullscreen (F11)">
+            <svg id="icon-fs-enter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
             </svg>
-            <svg id="icon-fs-exit" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"></path>
+            <svg id="icon-fs-exit" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
             </svg>
         </button>
     </div>
 
     <!-- Tia & Tofu Moral Stories Classroom Player Modal -->
     <div id="stories-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200" onclick="if(event.target === this) closeStoriesModal()">
-        <div class="relative w-full max-w-4xl rounded-2xl bg-[#0D2142] border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col">
+        <div class="relative w-full max-w-4xl rounded-2xl border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col" style="background: var(--modal-surface);">
             <!-- EuroSchool Header -->
-            <div class="flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-[#26328C] to-[#008FD5] border-b border-white/15">
-                <div class="flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 text-white">
-                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <div class="flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 border-b border-white/15" style="background: linear-gradient(90deg, var(--modal-from), var(--modal-to));">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white fill-current" viewBox="0 0 24 24">
                             <path d="M8 5.14v14l11-7-11-7z"/>
                         </svg>
-                    </span>
-                    <div>
-                        <h2 id="story-modal-title" class="text-sm sm:text-lg font-extrabold tracking-wide text-white leading-tight">
-                            Tia &amp; Tofu Moral Stories — T-Series Kids Hut
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="story-modal-title" class="text-sm sm:text-lg font-extrabold text-white tracking-wide truncate">
+                            Tia &amp; Tofu — Moral Stories
                         </h2>
-                        <p id="story-modal-subtitle" class="text-[11px] sm:text-xs font-medium text-sky-100/90">
-                            EuroSchool Smartboard Story Time • Discover Yourself
+                        <p id="story-modal-subtitle" class="text-[11px] sm:text-xs font-medium text-white/80 truncate">
+                            T-Series Kids Hut • EuroSchool Classroom Story Time
                         </p>
                     </div>
                 </div>
-                <button onclick="closeStoriesModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-colors cursor-pointer" title="Close Story Player (ESC)">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <button onclick="closeStoriesModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-all cursor-pointer shrink-0 ml-3" title="Close (ESC)" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
             <!-- Episode Selector Bar -->
-            <div id="story-episode-bar" class="flex items-center gap-2 px-4 py-2.5 sm:px-6 bg-[#091830] border-b border-white/10 overflow-x-auto">
+            <div id="story-episode-bar" class="story-scroll flex items-center gap-2 px-4 py-2.5 sm:px-6 border-b border-white/10 overflow-x-auto" style="background: var(--modal-bar);">
                 <!-- Populated dynamically via JS -->
             </div>
 
-            <!-- Responsive 16:9 Video Container -->
+            <!-- Responsive 16:9 Video Player -->
             <div class="relative w-full aspect-video bg-black">
                 <iframe
                     id="stories-iframe"
@@ -207,53 +356,300 @@
                     allowfullscreen>
                 </iframe>
             </div>
+
+            <!-- Footer Note -->
+            <div class="px-5 py-2.5 sm:px-6 flex items-center justify-between text-[11px] sm:text-xs text-white/60 border-t border-white/10" style="background: var(--modal-bar);">
+                <span>Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white/85 font-mono text-[10px]">ESC</kbd> or click outside to return to clock</span>
+                <span class="hidden sm:inline font-semibold text-white/75">EuroSchool • Discover Yourself</span>
+            </div>
         </div>
     </div>
 
     <script>
         /**
-         * 1. REAL-TIME SYSTEM CLOCK & TIA & TOFU MORAL STORIES CONTROLS
+         * 0. THEME SYSTEM (CLASSIC, EURO RUST, EURO GREENERY, EURO RUMI, EURO CHRISTMAS)
+         */
+        const THEMES = [
+            {
+                id: 'classic',
+                label: 'Classic',
+                swatch: '#008FD5',
+                flagTrim1: '#26328C',
+                flagTrim2: '#008FD5',
+                confetti: ['#008FD5', '#26328C', '#38BDF8', '#FFFFFF'],
+                ambient: 'none',
+                tagline: '',
+                finialGlow: null
+            },
+            {
+                id: 'rust',
+                label: 'Euro Rust',
+                swatch: '#EA580C',
+                flagTrim1: '#9A3412',
+                flagTrim2: '#F97316',
+                confetti: ['#EA580C', '#F59E0B', '#B45309', '#FED7AA'],
+                ambient: 'embers',
+                tagline: 'Warmth • Heritage • Focus',
+                finialGlow: 'rgba(251, 146, 60, 0.45)'
+            },
+            {
+                id: 'greenery',
+                label: 'Euro Greenery',
+                swatch: '#10B981',
+                flagTrim1: '#047857',
+                flagTrim2: '#34D399',
+                confetti: ['#10B981', '#34D399', '#A3E635', '#D1FAE5'],
+                ambient: 'leaves',
+                tagline: 'Grow • Breathe • Discover',
+                finialGlow: 'rgba(52, 211, 153, 0.4)'
+            },
+            {
+                id: 'rumi',
+                label: 'Euro Rumi',
+                swatch: '#F5C563',
+                flagTrim1: '#6D28D9',
+                flagTrim2: '#F5C563',
+                confetti: ['#F5C563', '#C084FC', '#E9D5FF', '#FDE68A'],
+                ambient: 'stars',
+                tagline: '“What you seek is seeking you.” — Rumi',
+                finialGlow: 'rgba(245, 197, 99, 0.55)'
+            },
+            {
+                id: 'christmas',
+                label: 'Euro Christmas',
+                swatch: '#EF4444',
+                flagTrim1: '#DC2626',
+                flagTrim2: '#15803D',
+                confetti: ['#EF4444', '#22C55E', '#FBBF24', '#FFFFFF'],
+                ambient: 'snow',
+                tagline: 'Season’s Greetings • Merry Christmas',
+                finialGlow: 'rgba(253, 224, 71, 0.65)'
+            }
+        ];
+
+        let activeTheme = THEMES[0];
+        let isThemesBarOpen = true; // Appears expanded right at startup
+
+        /**
+         * 1. CLOCK STATE, FULLSCREEN & TIA & TOFU MORAL STORIES DATA
          */
         let is24Hour = false;
 
-        // Curated real T-Series Kids Hut Tia & Tofu Moral Stories episodes
+        // Verified T-Series Kids Hut — Tia & Tofu moral story episodes
         const TIA_TOFU_EPISODES = [
             {
                 id: 'lOAOKmleIpM',
                 label: 'Top 5 Moral Stories',
-                fullTitle: 'Top 5 Moral Stories for Kids | Tia & Tofu Storytelling'
+                title: 'Top 5 Moral Stories for Kids | Tia & Tofu',
+                duration: '25:28'
             },
             {
                 id: 'dv75_hYt-vo',
                 label: 'Best 5 Fables',
-                fullTitle: 'Best 5 Fables to Inspire and Entertain Kids | Tia & Tofu'
+                title: 'Best 5 Fables to Inspire and Entertain Kids | Tia & Tofu',
+                duration: '45:38'
             },
             {
                 id: 'KvtmX1cVLp4',
                 label: 'Learning Stories',
-                fullTitle: 'Best 5 Moral Stories For Kids | Learning Stories | Tia & Tofu'
+                title: 'Best 5 Moral Stories For Kids | Learning Stories | Tia & Tofu',
+                duration: '27:11'
             },
             {
                 id: 'UujIDscPniQ',
                 label: 'Three Little Pigs',
-                fullTitle: 'Full Story Of Three Little Pigs | Tia & Tofu Moral Stories'
+                title: 'Full Story Of Three Little Pigs | Tia and Tofu Storytelling',
+                duration: '28:05'
             },
             {
                 id: 'oBK3JAEcq3E',
                 label: 'Life Lessons',
-                fullTitle: 'Learning Lesson For Kids | English Moral Stories | Tia & Tofu'
+                title: 'Learning Lesson For Kids | English Stories | Tia & Tofu',
+                duration: '13:38'
             }
         ];
-
         let currentEpisodeIndex = 0;
 
+        /**
+         * 2. FLAG CANVAS & OFFSCREEN OFFICIAL EUROSCHOOL LOGO TEXTURE
+         * Declared upfront before any function calls drawOfficialEuroSchoolFlag()
+         */
+        const flagCanvas = document.getElementById('flag-canvas');
+        const flagCtx = flagCanvas.getContext('2d');
+
+        // Offscreen texture holds the crisp static official EuroSchool logo banner
+        const FLAG_W = 320;
+        const FLAG_H = 200;
+        const INDIGO = '#26328C';
+        const CYAN = '#008FD5';
+
+        const offscreenCanvas = document.createElement('canvas');
+        offscreenCanvas.width = FLAG_W;
+        offscreenCanvas.height = FLAG_H;
+        const octx = offscreenCanvas.getContext('2d');
+
+        // Cloth physics wave animation parameters
+        let wavePhase = 0;
+        let windBoost = 0;
+
+        /**
+         * Renders theme selector tabs inside the top-left Themes nav bar.
+         */
+        function renderThemeTabs() {
+            const listEl = document.getElementById('themes-tab-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = THEMES.map((theme) => {
+                const isActive = theme.id === activeTheme.id;
+                const styleAttr = isActive
+                    ? `background-color: var(--accent); color: var(--ampm-text); box-shadow: 0 4px 14px var(--accent-glow); border-color: rgba(255,255,255,0.45);`
+                    : '';
+                const cls = isActive
+                    ? 'font-extrabold'
+                    : 'bg-white/[0.06] hover:bg-white/15 text-white/85 border-white/10 font-semibold';
+                return `
+                    <button
+                        onclick="applyTheme('${theme.id}')"
+                        style="${styleAttr}"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs tracking-wide transition-all cursor-pointer ${cls}">
+                        <span class="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0" style="background-color: ${theme.swatch};"></span>
+                        <span>${theme.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Applies a chosen theme globally, persists it, redraws the flag trims, and seeds ambient particles.
+         */
+        function applyTheme(themeId) {
+            const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
+            activeTheme = found;
+            document.body.setAttribute('data-theme', found.id);
+
+            const taglineEl = document.getElementById('theme-tagline');
+            if (taglineEl) {
+                if (found.tagline) {
+                    taglineEl.textContent = found.tagline;
+                    taglineEl.classList.remove('hidden');
+                } else {
+                    taglineEl.classList.add('hidden');
+                }
+            }
+
+            try {
+                localStorage.setItem('euroschool_theme', found.id);
+            } catch (err) {
+                // Ignore storage errors inside restricted browser contexts
+            }
+
+            renderThemeTabs();
+            drawOfficialEuroSchoolFlag();
+            seedAmbientParticles();
+        }
+
+        /**
+         * Expands or collapses the Themes tab buttons.
+         */
+        function toggleThemesBar() {
+            isThemesBarOpen = !isThemesBarOpen;
+            const listEl = document.getElementById('themes-tab-list');
+            const chevron = document.getElementById('themes-chevron');
+            if (listEl) listEl.classList.toggle('hidden', !isThemesBarOpen);
+            if (chevron) chevron.classList.toggle('rotate-180', isThemesBarOpen);
+        }
+
+        /**
+         * Restores the previously saved theme or defaults to Classic EuroSchool.
+         */
+        function initTheme() {
+            let savedId = 'classic';
+            try {
+                savedId = localStorage.getItem('euroschool_theme') || 'classic';
+            } catch (err) {
+                savedId = 'classic';
+            }
+            applyTheme(savedId);
+        }
+
+        /**
+         * Reads live system time and updates the smartboard clock digits and date pill.
+         */
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampmEl = document.getElementById('clock-ampm');
+
+            if (is24Hour) {
+                hours = String(hours).padStart(2, '0');
+                ampmEl.classList.add('hidden');
+            } else {
+                const suffix = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12 || 12;
+                hours = String(hours).padStart(2, '0');
+                ampmEl.textContent = suffix;
+                ampmEl.classList.remove('hidden');
+            }
+
+            document.getElementById('clock-hours').textContent = hours;
+            document.getElementById('clock-minutes').textContent = minutes;
+            document.getElementById('clock-seconds').textContent = seconds;
+
+            const dayName = now.toLocaleDateString('en-IN', { weekday: 'long' });
+            const dateText = now.toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            document.getElementById('day-name').textContent = dayName;
+            document.getElementById('date-text').textContent = dateText;
+        }
+
+        /**
+         * Switches clock between 12-hour and 24-hour display formats.
+         */
+        function toggleFormat() {
+            is24Hour = !is24Hour;
+            document.getElementById('btn-format').textContent = is24Hour ? '24H' : '12H';
+            updateClock();
+        }
+
+        /**
+         * Toggles browser fullscreen mode safely with icon sync.
+         */
+        function toggleFullScreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (err) {
+                console.warn('Fullscreen unavailable in this view:', err);
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const isFs = Boolean(document.fullscreenElement);
+            document.getElementById('icon-fs-enter').classList.toggle('hidden', isFs);
+            document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFs);
+        });
+
+        /**
+         * Renders the interactive episode switcher inside the Tia & Tofu Stories modal.
+         */
         function renderEpisodeButtons() {
             const bar = document.getElementById('story-episode-bar');
+            if (!bar) return;
+
             bar.innerHTML = TIA_TOFU_EPISODES.map((ep, idx) => {
                 const isActive = idx === currentEpisodeIndex;
                 const activeClasses = isActive
-                    ? 'bg-euro-cyan text-white border-euro-sky shadow-[0_4px_14px_rgba(0,143,213,0.4)]'
-                    : 'bg-white/[0.06] hover:bg-white/15 text-sky-200 border-white/10';
+                    ? 'theme-ampm border-white/40'
+                    : 'bg-white/[0.06] hover:bg-white/15 text-white/80 border-white/10';
                 return `
                     <button
                         onclick="selectStoryEpisode(${idx})"
@@ -264,310 +660,489 @@
             }).join('');
         }
 
+        /**
+         * Loads the selected Tia & Tofu episode into the embedded YouTube player.
+         */
         function selectStoryEpisode(index) {
-            currentEpisodeIndex = index;
-            const episode = TIA_TOFU_EPISODES[index];
-            const iframe = document.getElementById('stories-iframe');
-            const titleEl = document.getElementById('story-modal-title');
+            const safeIdx = Math.max(0, Math.min(index, TIA_TOFU_EPISODES.length - 1));
+            currentEpisodeIndex = safeIdx;
+            const ep = TIA_TOFU_EPISODES[safeIdx];
 
-            titleEl.textContent = episode.fullTitle;
-            iframe.src = `https://www.youtube-nocookie.com/embed/${episode.id}?autoplay=1&rel=0`;
+            document.getElementById('story-modal-title').textContent = ep.title;
+            document.getElementById('story-modal-subtitle').textContent =
+                `T-Series Kids Hut • Duration: ${ep.duration} • EuroSchool Story Time`;
+
+            const iframe = document.getElementById('stories-iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${ep.id}?autoplay=1&rel=0`;
+
             renderEpisodeButtons();
         }
 
+        /**
+         * Opens the Tia & Tofu Stories modal and quiets flag audio so sound doesn't clash.
+         */
         function openStoriesModal(event) {
+            stopLehraDo();
             const modal = document.getElementById('stories-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             selectStoryEpisode(currentEpisodeIndex);
 
-            // Celebratory wind gust and petal burst on the EuroSchool flag
-            triggerWindGust(event ? event.clientX : undefined, event ? event.clientY : undefined);
+            // Celebratory wind gust and petal burst (silent while story loads)
+            triggerWindGust(event ? event.clientX : undefined, event ? event.clientY : undefined, false);
         }
 
+        /**
+         * Closes the Stories modal and stops video playback immediately.
+         */
         function closeStoriesModal() {
             const modal = document.getElementById('stories-modal');
-            const iframe = document.getElementById('stories-iframe');
-            iframe.src = ''; // Immediately stops audio and video playback
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            document.getElementById('stories-iframe').src = '';
         }
-
-        function updateClock() {
-            const now = new Date();
-
-            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-            const months = [
-                'January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December'
-            ];
-
-            document.getElementById('day-name').textContent = days[now.getDay()];
-            document.getElementById('date-text').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
-
-            let hours = now.getHours();
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            const ampmEl = document.getElementById('clock-ampm');
-
-            if (is24Hour) {
-                ampmEl.classList.add('hidden');
-            } else {
-                ampmEl.classList.remove('hidden');
-                ampmEl.textContent = hours >= 12 ? 'PM' : 'AM';
-                hours = hours % 12 || 12;
-            }
-
-            document.getElementById('clock-hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('clock-minutes').textContent = minutes;
-            document.getElementById('clock-seconds').textContent = seconds;
-        }
-
-        function toggleFormat() {
-            is24Hour = !is24Hour;
-            document.getElementById('btn-format').textContent = is24Hour ? '24H' : '12H';
-            updateClock();
-        }
-
-        function toggleFullScreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            } else if (document.exitFullscreen) {
-                document.exitFullscreen();
-            }
-        }
-
-        document.addEventListener('fullscreenchange', () => {
-            const isFS = !!document.fullscreenElement;
-            document.getElementById('icon-fs-enter').classList.toggle('hidden', isFS);
-            document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFS);
-        });
-
 
         /**
-         * 2. EXACT EUROSCHOOL LOGO & WAVING FLAG PHYSICS (HTML5 CANVAS)
-         * Recreates the 12-petal alternating indigo (#26328C) and cyan (#008FD5)
-         * geometric pinwheel rosette, "EuroSchool" wordmark, and "Discover Yourself"
-         * tagline on a crisp white cloth banner with slice-by-slice sine-wave physics.
+         * Draws the crisp official EuroSchool 12-petal geometric rosette logo,
+         * "EuroSchool" wordmark, and "Discover Yourself" tagline onto the offscreen flag texture.
          */
-        const flagCanvas = document.getElementById('flag-canvas');
-        const flagCtx = flagCanvas.getContext('2d');
-
-        const LOGICAL_W = 440;
-        const LOGICAL_H = 280;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        flagCanvas.width = LOGICAL_W * dpr;
-        flagCanvas.height = LOGICAL_H * dpr;
-        flagCtx.scale(dpr, dpr);
-
-        // Offscreen buffer holding the flat crisp white EuroSchool flag
-        const FLAG_W = 320;
-        const FLAG_H = 205;
-        const offscreen = document.createElement('canvas');
-        offscreen.width = FLAG_W * dpr;
-        offscreen.height = FLAG_H * dpr;
-        const octx = offscreen.getContext('2d');
-        octx.scale(dpr, dpr);
-
-        const INDIGO = '#26328C';
-        const CYAN = '#008FD5';
-
-        /**
-         * Draws the exact 12-petal geometric pinwheel/rosette star burst
-         * with alternating royal indigo (#26328C) and bright cyan (#008FD5) ribbons
-         * and a clean white star-shaped negative space center.
-         */
-        function drawEuroSchoolRosette(ctx, cx, cy, outerRadius) {
-            const petals = 12;
-            const innerRadius = outerRadius * 0.34;
-            const midRadius = outerRadius * 0.66;
-            const step = (Math.PI * 2) / petals;
-
-            // Layer 1: Draw the 6 bright cyan ribbons first (odd indices) so indigo overlaps cleanly
-            // Layer 2: Draw the 6 royal indigo ribbons (even indices) for authentic woven pinwheel depth
-            const passes = [
-                { parity: 1, color: CYAN },
-                { parity: 0, color: INDIGO }
-            ];
-
-            passes.forEach(({ parity, color }) => {
-                for (let i = 0; i < petals; i++) {
-                    if (i % 2 !== parity) continue;
-
-                    const baseAngle = i * step - Math.PI / 2;
-                    // Slanted chevron/parallelogram ribbon geometry radiating tangentially
-                    const p1 = {
-                        x: cx + Math.cos(baseAngle - 0.14) * innerRadius,
-                        y: cy + Math.sin(baseAngle - 0.14) * innerRadius
-                    };
-                    const p2 = {
-                        x: cx + Math.cos(baseAngle + 0.16) * midRadius,
-                        y: cy + Math.sin(baseAngle + 0.16) * midRadius
-                    };
-                    const p3 = {
-                        x: cx + Math.cos(baseAngle + 0.04) * outerRadius,
-                        y: cy + Math.sin(baseAngle + 0.04) * outerRadius
-                    };
-                    const p4 = {
-                        x: cx + Math.cos(baseAngle - 0.25) * (outerRadius * 0.72),
-                        y: cy + Math.sin(baseAngle - 0.25) * (outerRadius * 0.72)
-                    };
-
-                    ctx.beginPath();
-                    ctx.moveTo(p1.x, p1.y);
-                    ctx.lineTo(p2.x, p2.y);
-                    ctx.lineTo(p3.x, p3.y);
-                    ctx.lineTo(p4.x, p4.y);
-                    ctx.closePath();
-
-                    ctx.fillStyle = color;
-                    ctx.fill();
-
-                    // Hairline crisp white separation between overlapping woven ribbons
-                    ctx.lineWidth = 0.85;
-                    ctx.strokeStyle = '#FFFFFF';
-                    ctx.stroke();
-                }
-            });
-
-            // Crisp white 12-point star negative-space hub in center
-            ctx.beginPath();
-            const starPoints = 12;
-            for (let i = 0; i < starPoints * 2; i++) {
-                const r = i % 2 === 0 ? innerRadius * 1.04 : innerRadius * 0.72;
-                const a = (i * Math.PI) / starPoints - Math.PI / 2;
-                const sx = cx + Math.cos(a) * r;
-                const sy = cy + Math.sin(a) * r;
-                if (i === 0) ctx.moveTo(sx, sy);
-                else ctx.lineTo(sx, sy);
-            }
-            ctx.closePath();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fill();
-        }
-
         function drawOfficialEuroSchoolFlag() {
-            // Pure crisp white silk/cotton banner background
+            if (!octx) return;
+
+            // Pure crisp white banner background
             octx.fillStyle = '#FFFFFF';
             octx.fillRect(0, 0, FLAG_W, FLAG_H);
 
-            // Subtle dual-tone bottom accent ribbon trim (Indigo & Cyan)
-            octx.fillStyle = INDIGO;
+            // Dual-tone bottom accent ribbon trim synced to active theme
+            octx.fillStyle = activeTheme.flagTrim1;
             octx.fillRect(0, FLAG_H - 7, FLAG_W, 4);
-            octx.fillStyle = CYAN;
+            octx.fillStyle = activeTheme.flagTrim2;
             octx.fillRect(0, FLAG_H - 3, FLAG_W, 3);
 
-            // Subtle top hairline border for definition against sky glow
+            // Subtle top hairline border for clean separation against dark themes
             octx.fillStyle = 'rgba(38, 50, 140, 0.08)';
             octx.fillRect(0, 0, FLAG_W, 2);
 
             const centerX = FLAG_W / 2;
+            const rosetteY = 64;
 
-            // 1. Official 12-Petal EuroSchool Rosette Emblem (Top Center)
-            drawEuroSchoolRosette(octx, centerX, 66, 48);
+            // 1. Official 12-Petal Alternating Indigo & Cyan Woven Geometric Rosette
+            octx.save();
+            octx.translate(centerX, rosetteY);
 
-            // 2. Bold Geometric "EuroSchool" Wordmark in Royal Indigo (#26328C)
-            octx.fillStyle = INDIGO;
-            octx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+            const petalCount = 12;
+            for (let i = 0; i < petalCount; i++) {
+                const isIndigo = i % 2 === 0;
+                const angle = ((i * 30) - 15) * (Math.PI / 180);
+                // Mirror slant on alternating colors so adjacent petals pair into the woven pinwheel star
+                const dir = isIndigo ? 1 : -1;
+
+                octx.save();
+                octx.rotate(angle);
+                octx.beginPath();
+                octx.moveTo(0, -48);                // Sharp outer tip
+                octx.lineTo(8.2 * dir, -32.5);      // Outer shoulder
+                octx.lineTo(2.0 * dir, -16.5);      // Inner star-ring tip
+                octx.lineTo(-6.2 * dir, -32.0);     // Opposite shoulder (parallel sides)
+                octx.closePath();
+
+                octx.fillStyle = isIndigo ? INDIGO : CYAN;
+                octx.fill();
+
+                // Crisp white negative-space border separating interlocking petals
+                octx.strokeStyle = '#FFFFFF';
+                octx.lineWidth = 1.6;
+                octx.stroke();
+                octx.restore();
+            }
+
+            // Crisp white star center mask ensuring open central star geometry
+            octx.beginPath();
+            octx.arc(0, 0, 14.5, 0, Math.PI * 2);
+            octx.fillStyle = '#FFFFFF';
+            octx.fill();
+
+            octx.restore();
+
+            // 2. Bold "EuroSchool" Wordmark in Royal Indigo (#26328C)
             octx.textAlign = 'center';
-            octx.textBaseline = 'alphabetic';
-            octx.fillText('EuroSchool', centerX, 152);
+            octx.textBaseline = 'middle';
+            octx.fillStyle = INDIGO;
+            octx.font = '800 36px "Plus Jakarta Sans", sans-serif';
+            octx.fillText('EuroSchool', centerX, 142);
 
-            // 3. Bold "Discover Yourself" Tagline in Royal Indigo (#26328C)
+            // 3. Crisp "Discover Yourself" Tagline in Royal Indigo (#26328C)
             octx.fillStyle = INDIGO;
             octx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
-            octx.fillText('Discover Yourself', centerX, 174);
+            octx.fillText('Discover Yourself', centerX, 172);
         }
 
-        // Render once fonts are ready (and immediately with fallback)
-        drawOfficialEuroSchoolFlag();
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(drawOfficialEuroSchoolFlag);
+        /**
+         * Resizes the visible flag canvas sharply to match devicePixelRatio & CSS dimensions.
+         */
+        let flagDrawW = 420;
+        let flagDrawH = 266;
+
+        function resizeFlagCanvas() {
+            const rect = flagCanvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            flagDrawW = Math.max(240, rect.width || 420);
+            flagDrawH = Math.max(152, rect.height || 266);
+            flagCanvas.width = Math.round(flagDrawW * dpr);
+            flagCanvas.height = Math.round(flagDrawH * dpr);
+            flagCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        // Flag Wave Animation Physics
-        let wavePhase = 0;
-        let windBoost = 0;
+        window.addEventListener('resize', resizeFlagCanvas);
 
+        /**
+         * Renders the waving flag frame-by-frame using slice-by-slice traveling sine waves,
+         * dynamic fabric crease shading, metallic flagpole, and gold finial orb.
+         */
         function renderWavingFlag() {
-            flagCtx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+            flagCtx.clearRect(0, 0, flagDrawW, flagDrawH);
 
-            const poleX = 48;
-            const poleTopY = 20;
-            const poleBottomY = 266;
-            const flagStartX = poleX + 4;
-            const flagStartY = 36;
+            // Smoothly decay interactive wind gust back to a gentle classroom breeze
+            windBoost *= 0.985;
+            if (windBoost < 0.005) windBoost = 0;
 
-            // Smoothly decay interactive wind gust back to steady gentle classroom breeze
-            windBoost *= 0.965;
-            const speed = 0.052 + windBoost * 0.095;
-            const amplitude = 8.0 + windBoost * 11.5;
-            wavePhase += speed;
+            wavePhase += 0.068 + windBoost * 0.045;
 
-            // 1. Sleek Metallic Flagpole & Gold Finial
-            const poleGrad = flagCtx.createLinearGradient(poleX - 3, 0, poleX + 4, 0);
-            poleGrad.addColorStop(0, '#94A3B8');
-            poleGrad.addColorStop(0.45, '#F8FAFC');
-            poleGrad.addColorStop(1, '#475569');
+            const scale = flagDrawW / 420;
+            const poleX = 30 * scale;
+            const poleTopY = 22 * scale;
+            const poleBottomY = flagDrawH - 10 * scale;
+            const hoistTopY = 30 * scale;
+            const hoistWidth = Math.min(FLAG_W * 1.04 * scale, flagDrawW - poleX - 24 * scale);
+            const hoistHeight = hoistWidth * (FLAG_H / FLAG_W);
 
+            // 1. Metallic Brushed Flagpole
+            const poleWidth = 7 * scale;
+            const poleGrad = flagCtx.createLinearGradient(poleX - poleWidth / 2, 0, poleX + poleWidth / 2, 0);
+            poleGrad.addColorStop(0, '#64748B');
+            poleGrad.addColorStop(0.35, '#F1F5F9');
+            poleGrad.addColorStop(0.65, '#CBD5E1');
+            poleGrad.addColorStop(1, '#334155');
             flagCtx.fillStyle = poleGrad;
             flagCtx.beginPath();
-            flagCtx.roundRect(poleX - 3, poleTopY, 6, poleBottomY - poleTopY, 3);
+            flagCtx.roundRect(poleX - poleWidth / 2, poleTopY, poleWidth, poleBottomY - poleTopY, 4 * scale);
             flagCtx.fill();
 
-            // Gold Finial Orb
-            const finialGrad = flagCtx.createRadialGradient(poleX - 2, poleTopY - 3, 1, poleX, poleTopY - 1, 8);
-            finialGrad.addColorStop(0, '#FEF08A');
-            finialGrad.addColorStop(0.5, '#FBBF24');
-            finialGrad.addColorStop(1, '#B45309');
-            flagCtx.fillStyle = finialGrad;
+            // Subtle pole base mount shadow
+            flagCtx.fillStyle = 'rgba(0, 0, 0, 0.32)';
             flagCtx.beginPath();
-            flagCtx.arc(poleX, poleTopY - 1, 7, 0, Math.PI * 2);
+            flagCtx.ellipse(poleX, poleBottomY + 2 * scale, 18 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
             flagCtx.fill();
 
-            // 2. Slice-by-Slice Cloth Ripple Physics & Fabric Fold Shading
-            const sliceWidth = 2;
-            for (let x = 0; x < FLAG_W; x += sliceWidth) {
-                const progress = x / FLAG_W;
+            // 2. Slice-by-Slice Cloth Ripple Wave
+            const slices = 120;
+            const srcSliceW = FLAG_W / slices;
+            const dstSliceW = hoistWidth / slices;
+            const ampBase = (5.5 + windBoost * 6.5) * scale;
 
-                const primaryWave = Math.sin(x * 0.03 - wavePhase);
-                const secondaryWave = Math.cos(x * 0.062 - wavePhase * 1.3) * 0.22;
-                const combinedWave = primaryWave + secondaryWave;
+            for (let i = 0; i < slices; i++) {
+                const progress = i / slices; // 0 at pole hoist, 1 at flying edge
+                // Envelope pins the left edge solidly to the flagpole
+                const envelope = Math.pow(progress, 1.18);
+                const primaryWave = Math.sin(progress * Math.PI * 2.35 - wavePhase);
+                const secondaryWave = Math.cos(progress * Math.PI * 4.4 - wavePhase * 1.45) * 0.24;
+                const yOffset = (primaryWave + secondaryWave) * ampBase * envelope;
 
-                // Left edge anchored cleanly to flagpole; wave grows toward free edge
-                const yOffset = combinedWave * amplitude * Math.pow(progress, 1.15);
+                // Derivative approximation for realistic lighting/fold crease shading
+                const slope = Math.cos(progress * Math.PI * 2.35 - wavePhase) * envelope;
 
-                // Subtle horizontal foreshortening as cloth curves in 3D space
-                const xCompress = x - (1 - Math.cos(combinedWave * 0.24)) * x * 0.055;
+                const sx = i * srcSliceW;
+                const dx = poleX + poleWidth * 0.45 + i * dstSliceW;
+                const dy = hoistTopY + yOffset;
 
                 flagCtx.drawImage(
-                    offscreen,
-                    x * dpr, 0, sliceWidth * dpr, FLAG_H * dpr,
-                    flagStartX + xCompress, flagStartY + yOffset, sliceWidth + 0.65, FLAG_H
+                    offscreenCanvas,
+                    sx, 0, srcSliceW + 0.5, FLAG_H,
+                    dx, dy, dstSliceW + 0.75, hoistHeight
                 );
 
-                // Soft fabric crease shadows & specular highlights on white cloth
-                const slope = Math.cos(x * 0.03 - wavePhase);
+                // Soft fabric highlight on crest / gentle shadow inside trough
                 if (slope > 0) {
-                    // Subtle warm-white sheen on crests
-                    flagCtx.fillStyle = `rgba(255, 255, 255, ${slope * 0.16 * progress})`;
+                    flagCtx.fillStyle = `rgba(255, 255, 255, ${slope * 0.14})`;
+                    flagCtx.fillRect(dx, dy, dstSliceW + 0.75, hoistHeight);
                 } else {
-                    // Cool indigo-tinted cloth fold shadow in troughs
-                    flagCtx.fillStyle = `rgba(15, 28, 65, ${Math.abs(slope) * 0.16 * progress})`;
+                    flagCtx.fillStyle = `rgba(15, 23, 42, ${Math.abs(slope) * 0.19})`;
+                    flagCtx.fillRect(dx, dy, dstSliceW + 0.75, hoistHeight);
                 }
-                flagCtx.fillRect(flagStartX + xCompress, flagStartY + yOffset, sliceWidth + 0.65, FLAG_H);
             }
+
+            // 3. Subtle Hoist Sleeve Shadow where cloth wraps onto pole
+            const sleeveGrad = flagCtx.createLinearGradient(poleX + 2 * scale, 0, poleX + 16 * scale, 0);
+            sleeveGrad.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
+            sleeveGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            flagCtx.fillStyle = sleeveGrad;
+            flagCtx.fillRect(poleX + 2 * scale, hoistTopY, 14 * scale, hoistHeight);
+
+            // 4. Gold Finial Orb (with subtle themed aura on Rust/Greenery/Rumi/Christmas)
+            if (activeTheme.finialGlow) {
+                const haloGrad = flagCtx.createRadialGradient(
+                    poleX, poleTopY - 1 * scale, 2 * scale,
+                    poleX, poleTopY - 1 * scale, 22 * scale
+                );
+                haloGrad.addColorStop(0, activeTheme.finialGlow);
+                haloGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                flagCtx.fillStyle = haloGrad;
+                flagCtx.beginPath();
+                flagCtx.arc(poleX, poleTopY - 1 * scale, 22 * scale, 0, Math.PI * 2);
+                flagCtx.fill();
+            }
+
+            const finialR = 8 * scale;
+            const finialGrad = flagCtx.createRadialGradient(
+                poleX - 2.2 * scale, poleTopY - 3 * scale, 1 * scale,
+                poleX, poleTopY - 1 * scale, finialR
+            );
+            finialGrad.addColorStop(0, '#FEF08A');
+            finialGrad.addColorStop(0.55, '#EAB308');
+            finialGrad.addColorStop(1, '#854D0E');
+            flagCtx.fillStyle = finialGrad;
+            flagCtx.beginPath();
+            flagCtx.arc(poleX, poleTopY - 1 * scale, finialR, 0, Math.PI * 2);
+            flagCtx.fill();
 
             requestAnimationFrame(renderWavingFlag);
         }
 
+        /**
+         * 3. SYNTHESIZED "LEHRA DO" ANTHEM FANFARE (OFFLINE WEB AUDIO API)
+         * Plays an uplifting brass-and-strings flag-hoisting fanfare inspired by
+         * the classic soaring spirit of "Lehra Do" when the flag is clicked.
+         */
+        let audioCtx = null;
+        let activeAudioNodes = [];
+        let lehraTimeoutId = null;
+        let isSoundEnabled = true;
+
+        function ensureAudioContext() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function stopLehraDo() {
+            if (lehraTimeoutId) {
+                clearTimeout(lehraTimeoutId);
+                lehraTimeoutId = null;
+            }
+            activeAudioNodes.forEach((node) => {
+                try {
+                    if (typeof node.stop === 'function') node.stop();
+                    if (typeof node.disconnect === 'function') node.disconnect();
+                } catch (err) {
+                    // Node may already have stopped cleanly
+                }
+            });
+            activeAudioNodes = [];
+
+            const hintEl = document.getElementById('flag-hint');
+            if (hintEl) {
+                hintEl.textContent = 'Click flag or press Space for breeze & Lehra Do';
+                hintEl.classList.remove('playing-pulse');
+            }
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !isSoundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', isSoundEnabled);
+            if (!isSoundEnabled) {
+                stopLehraDo();
+            }
+        }
+
+        function playLehraDo() {
+            if (!isSoundEnabled) return;
+
+            try {
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+
+                // Restart cleanly if user taps the flag again mid-fanfare
+                stopLehraDo();
+
+                const now = ctx.currentTime + 0.04;
+
+                // Master bus with gentle hall-echo delay for smartboard speakers
+                const masterGain = ctx.createGain();
+                masterGain.gain.setValueAtTime(0.36, now);
+
+                const delay = ctx.createDelay(0.5);
+                delay.delayTime.setValueAtTime(0.22, now);
+                const delayFeedback = ctx.createGain();
+                delayFeedback.gain.setValueAtTime(0.24, now);
+                const delayFilter = ctx.createBiquadFilter();
+                delayFilter.type = 'lowpass';
+                delayFilter.frequency.setValueAtTime(1600, now);
+
+                masterGain.connect(ctx.destination);
+                masterGain.connect(delay);
+                delay.connect(delayFilter);
+                delayFilter.connect(delayFeedback);
+                delayFeedback.connect(delay);
+                delayFilter.connect(ctx.destination);
+                activeAudioNodes.push(masterGain, delay, delayFeedback, delayFilter);
+
+                // Helper: warm French-horn / anthem lead note
+                const playBrassNote = (freq, start, dur, vol = 0.28) => {
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const env = ctx.createGain();
+                    const lfo = ctx.createOscillator();
+                    const lfoGain = ctx.createGain();
+
+                    osc1.type = 'sawtooth';
+                    osc2.type = 'triangle';
+                    osc1.frequency.setValueAtTime(freq, start);
+                    osc2.frequency.setValueAtTime(freq * 1.003, start);
+
+                    // Expressive subtle vibrato
+                    lfo.frequency.setValueAtTime(5.4, start);
+                    lfoGain.gain.setValueAtTime(2.6, start);
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(osc1.frequency);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(750, start);
+                    filter.frequency.exponentialRampToValueAtTime(2500, start + Math.min(0.12, dur * 0.35));
+                    filter.frequency.exponentialRampToValueAtTime(1350, start + dur);
+
+                    env.gain.setValueAtTime(0.0001, start);
+                    env.gain.linearRampToValueAtTime(vol, start + 0.055);
+                    env.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * 0.72), start + dur * 0.7);
+                    env.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.14);
+
+                    osc1.connect(filter);
+                    osc2.connect(filter);
+                    filter.connect(env);
+                    env.connect(masterGain);
+
+                    osc1.start(start);
+                    osc2.start(start);
+                    lfo.start(start);
+                    const endAt = start + dur + 0.18;
+                    osc1.stop(endAt);
+                    osc2.stop(endAt);
+                    lfo.stop(endAt);
+                    activeAudioNodes.push(osc1, osc2, lfo);
+                };
+
+                // Helper: lush warm string pad chord
+                const playChordPad = (freqs, start, dur, vol = 0.085) => {
+                    freqs.forEach((freq) => {
+                        const osc = ctx.createOscillator();
+                        const filter = ctx.createBiquadFilter();
+                        const env = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, start);
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(950, start);
+
+                        env.gain.setValueAtTime(0.0001, start);
+                        env.gain.linearRampToValueAtTime(vol, start + 0.16);
+                        env.gain.setValueAtTime(vol * 0.85, start + Math.max(0.2, dur - 0.18));
+                        env.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.25);
+
+                        osc.connect(filter);
+                        filter.connect(env);
+                        env.connect(masterGain);
+                        osc.start(start);
+                        osc.stop(start + dur + 0.28);
+                        activeAudioNodes.push(osc);
+                    });
+                };
+
+                // Helper: ceremonial timpani bass drum thump
+                const playTimpani = (start, vol = 0.34) => {
+                    const osc = ctx.createOscillator();
+                    const env = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(112, start);
+                    osc.frequency.exponentialRampToValueAtTime(44, start + 0.24);
+                    env.gain.setValueAtTime(0.0001, start);
+                    env.gain.linearRampToValueAtTime(vol, start + 0.015);
+                    env.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+                    osc.connect(env);
+                    env.connect(masterGain);
+                    osc.start(start);
+                    osc.stop(start + 0.45);
+                    activeAudioNodes.push(osc);
+                };
+
+                // Soaring D-Major "Lehra Do"-inspired anthem fanfare motif
+                const melody = [
+                    { f: 293.66, t: 0.00, d: 0.34, v: 0.25 }, // D4
+                    { f: 369.99, t: 0.36, d: 0.34, v: 0.27 }, // F#4
+                    { f: 440.00, t: 0.72, d: 0.62, v: 0.30 }, // A4
+                    { f: 493.88, t: 1.40, d: 0.34, v: 0.29 }, // B4
+                    { f: 440.00, t: 1.76, d: 0.32, v: 0.27 }, // A4
+                    { f: 392.00, t: 2.10, d: 0.32, v: 0.27 }, // G4
+                    { f: 369.99, t: 2.44, d: 0.56, v: 0.29 }, // F#4
+                    { f: 392.00, t: 3.08, d: 0.28, v: 0.28 }, // G4
+                    { f: 440.00, t: 3.38, d: 0.28, v: 0.30 }, // A4
+                    { f: 493.88, t: 3.68, d: 0.28, v: 0.32 }, // B4
+                    { f: 587.33, t: 3.98, d: 0.80, v: 0.35 }, // D5
+                    { f: 554.37, t: 4.82, d: 0.24, v: 0.29 }, // C#5
+                    { f: 493.88, t: 5.08, d: 0.24, v: 0.29 }, // B4
+                    { f: 440.00, t: 5.34, d: 0.32, v: 0.31 }, // A4
+                    { f: 587.33, t: 5.68, d: 1.15, v: 0.36 }  // D5 (grand hold)
+                ];
+
+                // Supporting orchestral string chords
+                playChordPad([146.83, 220.00, 293.66], now + 0.00, 1.38, 0.085); // D major
+                playChordPad([196.00, 246.94, 293.66], now + 1.40, 1.62, 0.085); // G major
+                playChordPad([220.00, 277.18, 329.63], now + 3.08, 1.70, 0.080); // A major
+                playChordPad([146.83, 185.00, 220.00, 293.66], now + 4.82, 2.05, 0.095); // Grand D major
+
+                // Marching timpani hits on heroic downbeats
+                [0.00, 1.40, 3.08, 3.98, 5.68].forEach((offset, idx) => {
+                    playTimpani(now + offset, idx === 4 ? 0.42 : 0.28);
+                });
+
+                melody.forEach((note) => {
+                    playBrassNote(note.f, now + note.t, note.d, note.v);
+                });
+
+                // Update hint label while playing
+                const hintEl = document.getElementById('flag-hint');
+                if (hintEl) {
+                    hintEl.textContent = '♪ Lehra Do — EuroSchool Pride';
+                    hintEl.classList.add('playing-pulse');
+                }
+
+                // Clear active state after melody concludes
+                lehraTimeoutId = setTimeout(() => {
+                    const el = document.getElementById('flag-hint');
+                    if (el) {
+                        el.textContent = 'Click flag or press Space for breeze & Lehra Do';
+                        el.classList.remove('playing-pulse');
+                    }
+                    activeAudioNodes = [];
+                    lehraTimeoutId = null;
+                }, 7100);
+            } catch (err) {
+                console.warn('Flag audio playback unavailable:', err);
+            }
+        }
 
         /**
-         * 3. INTERACTIVE WIND GUST & ROSETTE PETAL CONFETTI BURST
+         * 4. INTERACTIVE WIND GUST, ROSETTE PETAL CONFETTI & THEME AMBIENT PARTICLES
          */
         const sparkleCanvas = document.getElementById('sparkle-canvas');
         const sCtx = sparkleCanvas.getContext('2d');
         let particles = [];
+        let ambientParticles = [];
 
         function resizeSparkleCanvas() {
             sparkleCanvas.width = window.innerWidth;
@@ -576,23 +1151,107 @@
         window.addEventListener('resize', resizeSparkleCanvas);
         resizeSparkleCanvas();
 
-        function spawnPetalConfetti(originX, originY) {
-            const palette = ['#008FD5', '#26328C', '#38BDF8', '#FFFFFF'];
-            for (let i = 0; i < 32; i++) {
-                const angle = (Math.random() * Math.PI * 1.3) - Math.PI * 0.65;
-                const speed = 2.8 + Math.random() * 6.8;
-                particles.push({
-                    x: originX + (Math.random() * 90 - 45),
-                    y: originY + (Math.random() * 70 - 35),
-                    vx: Math.cos(angle) * speed + 2.4,
-                    vy: Math.sin(angle) * speed - 1.2,
-                    w: 6 + Math.random() * 6,
-                    h: 3 + Math.random() * 3,
+        function seedAmbientParticles() {
+            ambientParticles = [];
+            const mode = activeTheme.ambient;
+            if (mode === 'none') return;
+
+            const counts = { snow: 52, embers: 32, leaves: 26, stars: 40 };
+            const count = counts[mode] || 0;
+
+            for (let i = 0; i < count; i++) {
+                ambientParticles.push({
+                    mode,
+                    x: Math.random() * sparkleCanvas.width,
+                    y: Math.random() * sparkleCanvas.height,
+                    size: mode === 'snow' ? 2 + Math.random() * 3.8
+                        : mode === 'embers' ? 1.8 + Math.random() * 3.0
+                        : mode === 'leaves' ? 5 + Math.random() * 6
+                        : 1.5 + Math.random() * 2.6,
+                    vx: mode === 'snow' ? (Math.random() - 0.5) * 0.65
+                        : mode === 'embers' ? (Math.random() - 0.5) * 0.45
+                        : mode === 'leaves' ? 0.35 + Math.random() * 0.55
+                        : (Math.random() - 0.5) * 0.14,
+                    vy: mode === 'snow' ? 0.55 + Math.random() * 1.15
+                        : mode === 'embers' ? -(0.45 + Math.random() * 0.9)
+                        : mode === 'leaves' ? 0.35 + Math.random() * 0.55
+                        : -(0.08 + Math.random() * 0.16),
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.25 + Math.random() * 0.55,
                     rotation: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.18,
-                    color: palette[Math.floor(Math.random() * palette.length)],
-                    alpha: 1,
-                    decay: 0.015 + Math.random() * 0.014
+                    vRot: (Math.random() - 0.5) * 0.03
+                });
+            }
+        }
+
+        function drawAmbientParticles() {
+            const w = sparkleCanvas.width;
+            const h = sparkleCanvas.height;
+
+            for (let i = 0; i < ambientParticles.length; i++) {
+                const p = ambientParticles[i];
+                p.phase += 0.025;
+                p.x += p.vx + Math.sin(p.phase) * (p.mode === 'stars' ? 0.06 : 0.32);
+                p.y += p.vy;
+                p.rotation += p.vRot;
+
+                // Wrap smoothly across viewport boundaries
+                if (p.y > h + 16) p.y = -12;
+                if (p.y < -16) p.y = h + 12;
+                if (p.x > w + 16) p.x = -12;
+                if (p.x < -16) p.x = w + 12;
+
+                sCtx.save();
+                if (p.mode === 'snow') {
+                    sCtx.globalAlpha = p.alpha;
+                    sCtx.fillStyle = '#FFFFFF';
+                    sCtx.beginPath();
+                    sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    sCtx.fill();
+                } else if (p.mode === 'embers') {
+                    const flicker = 0.65 + 0.35 * Math.sin(p.phase * 2.2);
+                    sCtx.globalAlpha = p.alpha * flicker;
+                    sCtx.fillStyle = i % 2 === 0 ? '#FB923C' : '#FBBF24';
+                    sCtx.beginPath();
+                    sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    sCtx.fill();
+                } else if (p.mode === 'leaves') {
+                    sCtx.translate(p.x, p.y);
+                    sCtx.rotate(p.rotation);
+                    sCtx.globalAlpha = p.alpha * 0.72;
+                    sCtx.fillStyle = i % 2 === 0 ? '#34D399' : '#A3E635';
+                    sCtx.beginPath();
+                    sCtx.ellipse(0, 0, p.size, p.size * 0.42, 0, 0, Math.PI * 2);
+                    sCtx.fill();
+                } else if (p.mode === 'stars') {
+                    const twinkle = 0.3 + 0.7 * Math.abs(Math.sin(p.phase * 1.4));
+                    sCtx.globalAlpha = p.alpha * twinkle;
+                    sCtx.fillStyle = i % 3 === 0 ? '#E9D5FF' : '#FDE68A';
+                    sCtx.beginPath();
+                    sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    sCtx.fill();
+                }
+                sCtx.restore();
+            }
+        }
+
+        function spawnPetalConfetti(originX, originY) {
+            const palette = activeTheme.confetti || [CYAN, INDIGO, '#38BDF8', '#FFFFFF'];
+            for (let i = 0; i < 32; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.6 + Math.random() * 6.8;
+                particles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed + 1.4,
+                    vy: Math.sin(angle) * speed - 2.4,
+                    w: 11 + Math.random() * 8,
+                    h: 5 + Math.random() * 3.5,
+                    color: palette[i % palette.length],
+                    life: 1,
+                    decay: 0.012 + Math.random() * 0.012,
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.22
                 });
             }
         }
@@ -600,31 +1259,36 @@
         function animateSparkles() {
             sCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
 
+            // Soft theme-matched ambient atmosphere (snow, embers, leaves, stars)
+            drawAmbientParticles();
+
+            // Render floating rosette parallelogram confetti burst
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += 0.055; // Gentle floating gravity
-                p.vx *= 0.982;
+                p.vy += 0.14; // Gentle gravity
+                p.vx *= 0.985;
                 p.rotation += p.vRot;
-                p.alpha -= p.decay;
+                p.life -= p.decay;
 
-                if (p.alpha <= 0) {
+                if (p.life <= 0) {
                     particles.splice(i, 1);
                     continue;
                 }
 
-                // Draw slanted parallelogram ribbon petal matching the EuroSchool rosette
                 sCtx.save();
                 sCtx.translate(p.x, p.y);
                 sCtx.rotate(p.rotation);
-                sCtx.globalAlpha = p.alpha;
+                sCtx.globalAlpha = Math.max(0, p.life);
                 sCtx.fillStyle = p.color;
+
+                // Parallelogram petal shape echoing the EuroSchool rosette
                 sCtx.beginPath();
-                sCtx.moveTo(-p.w / 2 + 2, -p.h / 2);
-                sCtx.lineTo(p.w / 2 + 2, -p.h / 2);
-                sCtx.lineTo(p.w / 2 - 2, p.h / 2);
-                sCtx.lineTo(-p.w / 2 - 2, p.h / 2);
+                sCtx.moveTo(-p.w / 2 + 2.5, -p.h / 2);
+                sCtx.lineTo(p.w / 2 + 2.5, -p.h / 2);
+                sCtx.lineTo(p.w / 2 - 2.5, p.h / 2);
+                sCtx.lineTo(-p.w / 2 - 2.5, p.h / 2);
                 sCtx.closePath();
                 sCtx.fill();
                 sCtx.restore();
@@ -633,40 +1297,53 @@
             requestAnimationFrame(animateSparkles);
         }
 
-        function triggerWindGust(clientX, clientY) {
+        function triggerWindGust(clientX, clientY, shouldPlayAudio = true) {
             windBoost = Math.min(windBoost + 1.15, 2.3);
             const rect = flagCanvas.getBoundingClientRect();
             const burstX = clientX || (rect.left + rect.width * 0.55);
             const burstY = clientY || (rect.top + rect.height * 0.48);
             spawnPetalConfetti(burstX, burstY);
+
+            if (shouldPlayAudio) {
+                playLehraDo();
+            }
         }
 
         document.getElementById('flag-wrapper').addEventListener('click', (e) => {
-            triggerWindGust(e.clientX, e.clientY);
+            triggerWindGust(e.clientX, e.clientY, true);
         });
 
-        document.addEventListener('keydown', (e) => {
+        window.addEventListener('keydown', (e) => {
             const modal = document.getElementById('stories-modal');
             const isModalOpen = modal && !modal.classList.contains('hidden');
 
             if (e.code === 'Escape' && isModalOpen) {
-                e.preventDefault();
                 closeStoriesModal();
                 return;
             }
-
             if (e.code === 'Space' && !isModalOpen) {
                 e.preventDefault();
-                triggerWindGust();
+                triggerWindGust(undefined, undefined, true);
             }
         });
 
+        // Boot everything cleanly after page load
         window.onload = function () {
+            resizeFlagCanvas();
+            resizeSparkleCanvas();
+            initTheme();
             updateClock();
             setInterval(updateClock, 250);
             renderWavingFlag();
             animateSparkles();
             renderEpisodeButtons();
+
+            // Re-render flag wordmark once Google Fonts finish loading
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    drawOfficialEuroSchoolFlag();
+                }).catch(() => {});
+            }
         };
     </script>
 </body>

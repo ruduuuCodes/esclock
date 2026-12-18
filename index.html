@@ -1,137 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EuroSchool Smartboard Clock</title>
-
-    <!-- Tailwind CSS CDN for responsive smartboard layout -->
+    <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts: Plus Jakarta Sans (brand/UI) & JetBrains Mono (tabular clock numerals) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet" />
-
+    <!-- Google Fonts: Inter for UI & JetBrains Mono for crisp non-jittering smartboard numerals -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
     <style>
-        /* Theme Design Tokens (Default: EuroSchool Classic) */
-        :root {
-            --bg-gradient: radial-gradient(circle at 50% 24%, #0D2142 0%, #091830 58%, #071326 100%);
-            --glow-1: rgba(0, 143, 213, 0.16);
-            --glow-2: rgba(38, 50, 140, 0.28);
+        /* === THEME DESIGN TOKENS === */
+        :root,
+        body[data-theme="classic"] {
+            --bg-gradient: radial-gradient(circle at 50% 18%, #162B6B 0%, #0C173B 55%, #060B1E 100%);
+            --glow-1: rgba(0, 143, 213, 0.28);
+            --glow-2: rgba(38, 50, 140, 0.36);
             --accent: #008FD5;
             --accent-soft: #38BDF8;
-            --accent-glow: rgba(0, 143, 213, 0.42);
+            --accent-glow: rgba(0, 143, 213, 0.55);
             --ampm-bg: #008FD5;
             --ampm-text: #FFFFFF;
-            --date-bg: rgba(255, 255, 255, 0.06);
-            --date-border: rgba(255, 255, 255, 0.15);
+            --date-bg: rgba(12, 23, 59, 0.58);
+            --date-border: rgba(56, 189, 248, 0.35);
             --modal-from: #26328C;
             --modal-to: #008FD5;
-            --modal-surface: #0D2142;
-            --modal-bar: #091830;
+            --modal-surface: #0D1838;
+            --modal-bar: #070E22;
         }
 
-        /* Euro Rust: Warm terracotta, burnt copper & espresso ember */
+        /* Euro Rust: Warm copper, terracotta & deep espresso */
         body[data-theme="rust"] {
-            --bg-gradient: radial-gradient(circle at 50% 22%, #5C2414 0%, #34130A 58%, #1C0A05 100%);
-            --glow-1: rgba(234, 88, 12, 0.24);
-            --glow-2: rgba(180, 83, 9, 0.24);
+            --bg-gradient: radial-gradient(circle at 50% 18%, #6D2E1B 0%, #3A160D 55%, #190905 100%);
+            --glow-1: rgba(234, 88, 12, 0.28);
+            --glow-2: rgba(194, 65, 12, 0.34);
             --accent: #EA580C;
             --accent-soft: #FDBA74;
-            --accent-glow: rgba(234, 88, 12, 0.45);
+            --accent-glow: rgba(234, 88, 12, 0.55);
             --ampm-bg: #EA580C;
-            --ampm-text: #FFF7ED;
-            --date-bg: rgba(251, 146, 60, 0.10);
-            --date-border: rgba(253, 186, 116, 0.22);
+            --ampm-text: #FFFFFF;
+            --date-bg: rgba(58, 22, 13, 0.6);
+            --date-border: rgba(251, 146, 60, 0.4);
             --modal-from: #7C2D12;
             --modal-to: #EA580C;
-            --modal-surface: #2B1109;
-            --modal-bar: #1C0A05;
+            --modal-surface: #2B110A;
+            --modal-bar: #1A0A05;
         }
 
-        /* Euro Greenery: Lush forest pine, emerald & botanical sage */
+        /* Euro Greenery: Lush emerald, botanical sage & deep forest */
         body[data-theme="greenery"] {
-            --bg-gradient: radial-gradient(circle at 50% 22%, #0F4C36 0%, #082B1E 58%, #041710 100%);
-            --glow-1: rgba(16, 185, 129, 0.22);
-            --glow-2: rgba(132, 204, 22, 0.16);
+            --bg-gradient: radial-gradient(circle at 50% 18%, #125840 0%, #093224 55%, #041711 100%);
+            --glow-1: rgba(16, 185, 129, 0.26);
+            --glow-2: rgba(52, 211, 153, 0.22);
             --accent: #10B981;
             --accent-soft: #6EE7B7;
-            --accent-glow: rgba(16, 185, 129, 0.42);
-            --ampm-bg: #059669;
-            --ampm-text: #ECFDF5;
-            --date-bg: rgba(52, 211, 153, 0.09);
-            --date-border: rgba(110, 231, 183, 0.22);
+            --accent-glow: rgba(16, 185, 129, 0.5);
+            --ampm-bg: #10B981;
+            --ampm-text: #042217;
+            --date-bg: rgba(9, 50, 36, 0.6);
+            --date-border: rgba(110, 231, 183, 0.38);
             --modal-from: #065F46;
             --modal-to: #10B981;
-            --modal-surface: #082B1E;
-            --modal-bar: #041710;
+            --modal-surface: #07261C;
+            --modal-bar: #03150F;
         }
 
-        /* Euro Rumi: Mystical twilight indigo-plum & antique celestial gold */
+        /* Euro Rumi: Twilight plum, royal violet & warm antique gold */
         body[data-theme="rumi"] {
-            --bg-gradient: radial-gradient(circle at 50% 20%, #3C1D63 0%, #211038 58%, #10061C 100%);
-            --glow-1: rgba(245, 197, 99, 0.18);
-            --glow-2: rgba(168, 85, 247, 0.26);
-            --accent: #F5C563;
+            --bg-gradient: radial-gradient(circle at 50% 18%, #4C1D63 0%, #240E38 55%, #0E0518 100%);
+            --glow-1: rgba(245, 158, 11, 0.24);
+            --glow-2: rgba(168, 85, 247, 0.32);
+            --accent: #F59E0B;
             --accent-soft: #FDE68A;
-            --accent-glow: rgba(245, 197, 99, 0.42);
-            --ampm-bg: #EAB308;
-            --ampm-text: #1A0B2E;
-            --date-bg: rgba(245, 197, 99, 0.09);
-            --date-border: rgba(253, 230, 138, 0.24);
-            --modal-from: #4C1D95;
-            --modal-to: #B45309;
-            --modal-surface: #1F1035;
-            --modal-bar: #120820;
+            --accent-glow: rgba(245, 158, 11, 0.55);
+            --ampm-bg: #F59E0B;
+            --ampm-text: #1F1102;
+            --date-bg: rgba(36, 14, 56, 0.64);
+            --date-border: rgba(253, 230, 138, 0.4);
+            --modal-from: #581C87;
+            --modal-to: #D97706;
+            --modal-surface: #1C0B2E;
+            --modal-bar: #10051B;
         }
 
-        /* Euro Christmas: Evergreen pine, festive ruby crimson & golden glow */
+        /* Euro Christmas: Extra-festive pine green, candy crimson & golden warmth */
         body[data-theme="christmas"] {
-            --bg-gradient: radial-gradient(circle at 50% 20%, #174431 0%, #0D291D 54%, #2B0D14 100%);
-            --glow-1: rgba(220, 38, 38, 0.22);
-            --glow-2: rgba(251, 191, 36, 0.18);
+            --bg-gradient: radial-gradient(circle at 50% 14%, #226B46 0%, #0E3824 46%, #450A14 100%);
+            --glow-1: rgba(239, 68, 68, 0.36);
+            --glow-2: rgba(250, 204, 21, 0.30);
             --accent: #EF4444;
             --accent-soft: #FDE047;
-            --accent-glow: rgba(239, 68, 68, 0.45);
+            --accent-glow: rgba(239, 68, 68, 0.6);
             --ampm-bg: #DC2626;
             --ampm-text: #FFFFFF;
-            --date-bg: rgba(255, 255, 255, 0.08);
-            --date-border: rgba(253, 224, 71, 0.26);
+            --date-bg: rgba(14, 56, 36, 0.62);
+            --date-border: rgba(253, 224, 71, 0.52);
             --modal-from: #991B1B;
             --modal-to: #15803D;
-            --modal-surface: #102B1F;
-            --modal-bar: #0A1D15;
+            --modal-surface: #0F2B1E;
+            --modal-bar: #081A12;
+        }
+
+        /* Euro Cyber: Futuristic neon cyan, electric magenta & dark obsidian */
+        body[data-theme="cyber"] {
+            --bg-gradient: radial-gradient(circle at 50% 16%, #132247 0%, #070B1A 55%, #03030A 100%);
+            --glow-1: rgba(6, 182, 212, 0.34);
+            --glow-2: rgba(236, 72, 153, 0.30);
+            --accent: #06B6D4;
+            --accent-soft: #67E8F9;
+            --accent-glow: rgba(6, 182, 212, 0.65);
+            --ampm-bg: #EC4899;
+            --ampm-text: #FFFFFF;
+            --date-bg: rgba(7, 11, 26, 0.72);
+            --date-border: rgba(34, 211, 238, 0.5);
+            --modal-from: #0E7490;
+            --modal-to: #BE185D;
+            --modal-surface: #070B18;
+            --modal-bar: #03050C;
+        }
+
+        /* Euro Careness: Warm rose, soft blush & comforting plum */
+        body[data-theme="careness"] {
+            --bg-gradient: radial-gradient(circle at 50% 18%, #881337 0%, #4C0A24 55%, #1E0510 100%);
+            --glow-1: rgba(244, 114, 182, 0.32);
+            --glow-2: rgba(251, 146, 60, 0.22);
+            --accent: #F43F5E;
+            --accent-soft: #FBCFE8;
+            --accent-glow: rgba(244, 63, 94, 0.58);
+            --ampm-bg: #F43F5E;
+            --ampm-text: #FFFFFF;
+            --date-bg: rgba(76, 10, 36, 0.62);
+            --date-border: rgba(251, 207, 232, 0.45);
+            --modal-from: #9F1239;
+            --modal-to: #EC4899;
+            --modal-surface: #330819;
+            --modal-bar: #1D040E;
+        }
+
+        /* Euro Friendship: Bright sky teal, sunny amber & joyful warmth */
+        body[data-theme="friendship"] {
+            --bg-gradient: radial-gradient(circle at 50% 18%, #0F766E 0%, #115E59 48%, #451A03 100%);
+            --glow-1: rgba(251, 191, 36, 0.30);
+            --glow-2: rgba(45, 212, 191, 0.30);
+            --accent: #F59E0B;
+            --accent-soft: #FDE68A;
+            --accent-glow: rgba(245, 158, 11, 0.58);
+            --ampm-bg: #F59E0B;
+            --ampm-text: #1F1102;
+            --date-bg: rgba(17, 94, 89, 0.64);
+            --date-border: rgba(253, 230, 138, 0.48);
+            --modal-from: #0D9488;
+            --modal-to: #D97706;
+            --modal-surface: #0D3330;
+            --modal-bar: #061D1B;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
             background: var(--bg-gradient);
-            overflow: hidden;
-            user-select: none;
-            transition: background 0.6s ease;
+            transition: background 0.65s ease;
         }
 
-        .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .theme-accent-text {
-            color: var(--accent);
-            transition: color 0.4s ease;
-        }
-        .theme-accent-soft {
-            color: var(--accent-soft);
-            transition: color 0.4s ease;
-        }
-        .theme-accent-bg {
-            background-color: var(--accent);
-            transition: background-color 0.4s ease;
-        }
-        .theme-ampm {
+        /* Reusable theme helper classes */
+        .theme-accent-soft { color: var(--accent-soft); transition: color 0.4s ease; }
+        .theme-accent-bg { background-color: var(--accent); transition: background-color 0.4s ease; }
+        .theme-ampm-pill {
             background-color: var(--ampm-bg);
             color: var(--ampm-text);
-            box-shadow: 0 6px 20px var(--accent-glow);
+            box-shadow: 0 0 24px var(--accent-glow);
             transition: background-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
         }
         .theme-date-pill {
@@ -139,17 +187,21 @@
             border-color: var(--date-border);
             transition: background-color 0.4s ease, border-color 0.4s ease;
         }
+        .theme-colon {
+            color: var(--accent-soft);
+            transition: color 0.4s ease;
+        }
 
-        /* Gentle ambient breathing for background glow orbs */
-        @keyframes ambientDrift {
-            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.78; }
-            50% { transform: translate(18px, -14px) scale(1.08); opacity: 1; }
+        /* Ambient background floating glow */
+        @keyframes ambientFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, -18px) scale(1.06); }
         }
         .ambient-glow {
-            animation: ambientDrift 14s ease-in-out infinite;
+            animation: ambientFloat 14s ease-in-out infinite;
         }
 
-        /* Soft pulsing clock colon */
+        /* Pulsing clock colon */
         @keyframes colonPulse {
             0%, 49% { opacity: 1; }
             50%, 100% { opacity: 0.25; }
@@ -158,182 +210,760 @@
             animation: colonPulse 1s ease-in-out infinite;
         }
 
-        /* Active indicator pulse for Lehra Do audio */
-        @keyframes audioGlow {
-            0%, 100% { opacity: 0.75; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.04); }
+        /* Christmas lights twinkle */
+        @keyframes xmasTwinkle {
+            0%, 100% { opacity: 1; transform: scale(1.06); filter: brightness(1.3); }
+            50% { opacity: 0.42; transform: scale(0.84); filter: brightness(0.75); }
         }
-        .playing-pulse {
-            animation: audioGlow 0.9s ease-in-out infinite;
-            color: var(--accent-soft) !important;
+        .xmas-bulb {
+            transform-box: fill-box;
+            transform-origin: center top;
+            animation: xmasTwinkle 1.6s ease-in-out infinite;
         }
 
-        /* Discrete corner controls fade out gently when idle */
-        .corner-controls {
-            opacity: 0.42;
-            transition: opacity 0.35s ease, transform 0.2s ease;
+        /* Subtle ornament sway */
+        @keyframes ornamentSway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
         }
-        body:hover .corner-controls,
-        .corner-controls:focus-within,
-        .corner-controls:active {
+        .xmas-sway {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: ornamentSway 3.6s ease-in-out infinite;
+        }
+
+        /* Only show Christmas overlays during Euro Christmas theme */
+        body:not([data-theme="christmas"]) .xmas-only {
+            display: none !important;
+        }
+        body:not([data-theme="friendship"]) .friendship-only {
+            display: none !important;
+        }
+        body:not([data-theme="careness"]) .careness-only {
+            display: none !important;
+        }
+
+        /* Give bottom stickman scenes clear vertical breathing room */
+        body[data-theme="friendship"] main,
+        body[data-theme="careness"] main {
+            padding-bottom: 8.5rem;
+            gap: 0.75rem;
+        }
+        @media (min-width: 640px) {
+            body[data-theme="friendship"] main,
+            body[data-theme="careness"] main {
+                padding-top: 2rem;
+                padding-bottom: 9.5rem;
+                gap: 0.9rem;
+            }
+        }
+        @media (max-height: 780px) {
+            body[data-theme="friendship"] #flag-canvas,
+            body[data-theme="careness"] #flag-canvas {
+                width: 240px;
+                height: 152px;
+            }
+        }
+
+        /* === FRIENDSHIP STICKMEN ANIMATIONS === */
+        @keyframes friendChainHop {
+            0%, 100% { transform: translateY(0px); }
+            25% { transform: translateY(-5px); }
+            50% { transform: translateY(0px); }
+            75% { transform: translateY(-3px); }
+        }
+        .friend-chain {
+            animation: friendChainHop 2.2s ease-in-out infinite;
+        }
+
+        @keyframes friendShadowPulse {
+            0%, 100% { transform: scaleX(1); opacity: 0.34; }
+            25% { transform: scaleX(0.84); opacity: 0.22; }
+            50% { transform: scaleX(1); opacity: 0.34; }
+            75% { transform: scaleX(0.9); opacity: 0.26; }
+        }
+        .friend-shadow {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: friendShadowPulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes friendWaveLeft {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(22deg); }
+        }
+        .friend-wave-left {
+            transform-box: fill-box;
+            transform-origin: right bottom;
+            animation: friendWaveLeft 1.1s ease-in-out infinite;
+        }
+
+        @keyframes friendWaveRight {
+            0%, 100% { transform: rotate(6deg); }
+            50% { transform: rotate(-22deg); }
+        }
+        .friend-wave-right {
+            transform-box: fill-box;
+            transform-origin: left bottom;
+            animation: friendWaveRight 1.1s ease-in-out infinite;
+        }
+
+        @keyframes handClaspGlow {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.38); opacity: 1; }
+        }
+        .hand-clasp-dot {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: handClaspGlow 1.6s ease-in-out infinite;
+        }
+
+        @keyframes friendHeartRise {
+            0% { transform: translateY(4px) scale(0.7); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(-16px) scale(1.1); opacity: 0; }
+        }
+        .friend-heart-float {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: friendHeartRise 2.4s ease-out infinite;
+        }
+
+        /* === CARENESS STICKMEN ANIMATIONS (2 FIGHTING, 1 SORTING IT OUT) === */
+        @keyframes fighterLeftLunge {
+            0%, 100% { transform: translateX(0px) rotate(0deg); }
+            12% { transform: translateX(9px) rotate(4deg); }
+            24% { transform: translateX(2px) rotate(-1deg); }
+            36% { transform: translateX(10px) rotate(5deg); }
+            52%, 82% { transform: translateX(-5px) rotate(-3deg); }
+        }
+        .fighter-left {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: fighterLeftLunge 4.4s ease-in-out infinite;
+        }
+
+        @keyframes fighterRightLunge {
+            0%, 100% { transform: translateX(0px) rotate(0deg); }
+            12% { transform: translateX(-9px) rotate(-4deg); }
+            24% { transform: translateX(-2px) rotate(1deg); }
+            36% { transform: translateX(-10px) rotate(-5deg); }
+            52%, 82% { transform: translateX(5px) rotate(3deg); }
+        }
+        .fighter-right {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: fighterRightLunge 4.4s ease-in-out infinite;
+        }
+
+        @keyframes fighterArmLeftFront {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 28% { transform: rotate(-28deg); }
+            18%, 38% { transform: rotate(16deg); }
+            55%, 82% { transform: rotate(22deg); }
+        }
+        .fighter-arm-lf {
+            transform-box: fill-box;
+            transform-origin: left bottom;
+            animation: fighterArmLeftFront 4.4s ease-in-out infinite;
+        }
+
+        @keyframes fighterArmLeftBack {
+            0%, 100% { transform: rotate(0deg); }
+            14%, 34% { transform: rotate(22deg); }
+            24% { transform: rotate(-10deg); }
+            55%, 82% { transform: rotate(-18deg); }
+        }
+        .fighter-arm-lb {
+            transform-box: fill-box;
+            transform-origin: right bottom;
+            animation: fighterArmLeftBack 4.4s ease-in-out infinite;
+        }
+
+        @keyframes fighterArmRightFront {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 28% { transform: rotate(28deg); }
+            18%, 38% { transform: rotate(-16deg); }
+            55%, 82% { transform: rotate(-22deg); }
+        }
+        .fighter-arm-rf {
+            transform-box: fill-box;
+            transform-origin: right bottom;
+            animation: fighterArmRightFront 4.4s ease-in-out infinite;
+        }
+
+        @keyframes fighterArmRightBack {
+            0%, 100% { transform: rotate(0deg); }
+            14%, 34% { transform: rotate(-22deg); }
+            24% { transform: rotate(10deg); }
+            55%, 82% { transform: rotate(18deg); }
+        }
+        .fighter-arm-rb {
+            transform-box: fill-box;
+            transform-origin: left bottom;
+            animation: fighterArmRightBack 4.4s ease-in-out infinite;
+        }
+
+        @keyframes angerMarkCycle {
+            0%, 42% { opacity: 1; transform: scale(1.08); }
+            12%, 28% { opacity: 0.7; transform: scale(0.9); }
+            52%, 88% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 0.9; transform: scale(1); }
+        }
+        .anger-mark {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: angerMarkCycle 4.4s ease-in-out infinite;
+        }
+
+        @keyframes powFlashCycle {
+            0%, 100% { opacity: 0; transform: scale(0.4); }
+            11%, 35% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+            20%, 44% { opacity: 0.15; transform: scale(0.6); }
+            52%, 90% { opacity: 0; transform: scale(0.3); }
+        }
+        .pow-flash {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: powFlashCycle 4.4s ease-in-out infinite;
+        }
+
+        @keyframes peaceSway {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            22% { transform: translateY(-2px) rotate(-3deg); }
+            42% { transform: translateY(-2px) rotate(3deg); }
+            64% { transform: translateY(-4px) rotate(0deg); }
+            84% { transform: translateY(-1px) rotate(0deg); }
+        }
+        .peace-stickman {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: peaceSway 4.4s ease-in-out infinite;
+        }
+
+        @keyframes peaceArmLeft {
+            0%, 100% { transform: rotate(0deg); }
+            20%, 40% { transform: rotate(8deg); }
+            55%, 78% { transform: rotate(-14deg); }
+        }
+        .peace-arm-l {
+            transform-box: fill-box;
+            transform-origin: right center;
+            animation: peaceArmLeft 4.4s ease-in-out infinite;
+        }
+
+        @keyframes peaceArmRight {
+            0%, 100% { transform: rotate(0deg); }
+            20%, 40% { transform: rotate(-8deg); }
+            55%, 78% { transform: rotate(14deg); }
+        }
+        .peace-arm-r {
+            transform-box: fill-box;
+            transform-origin: left center;
+            animation: peaceArmRight 4.4s ease-in-out infinite;
+        }
+
+        @keyframes careRippleExpand {
+            0%, 40% { transform: scale(0.45); opacity: 0; }
+            55% { opacity: 0.72; }
+            88%, 100% { transform: scale(2.15); opacity: 0; }
+        }
+        .care-ripple {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: careRippleExpand 4.4s ease-out infinite;
+        }
+
+        @keyframes peaceBubbleCycle {
+            0%, 38% { opacity: 0; transform: translateY(6px) scale(0.7); }
+            50%, 80% { opacity: 1; transform: translateY(0px) scale(1); }
+            92%, 100% { opacity: 0; transform: translateY(-4px) scale(0.85); }
+        }
+        .peace-bubble {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: peaceBubbleCycle 4.4s ease-in-out infinite;
+        }
+
+        /* Flag click pop animation in minigame */
+        @keyframes flagPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(0.88) rotate(-4deg); }
+            70% { transform: scale(1.08) rotate(3deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .flag-pop-anim {
+            animation: flagPop 0.24s ease-out;
+        }
+
+        /* Floating +N Euro Flags popup */
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -62px) scale(1.3); }
+        }
+        .float-pop {
+            animation: floatUpFade 0.8s ease-out forwards;
+        }
+
+        /* Drifting golden bonus flag inside minigame */
+        @keyframes goldenBob {
+            0%, 100% { transform: translateY(0px) rotate(-6deg) scale(1); }
+            50% { transform: translateY(-10px) rotate(6deg) scale(1.08); }
+        }
+        .golden-bob {
+            animation: goldenBob 1.3s ease-in-out infinite;
+        }
+
+        /* Gentle corner control hover highlight */
+        .corner-controls {
+            opacity: 0.58;
+            transition: opacity 0.25s ease;
+        }
+        .corner-controls:hover,
+        .corner-controls:focus-within {
             opacity: 1;
         }
 
-        /* Sleek scrollbar for episode bar */
-        .story-scroll::-webkit-scrollbar {
-            height: 5px;
-        }
-        .story-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 9999px;
-        }
+        /* Hide scrollbars cleanly in compact theme/shop bars */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body data-theme="classic" class="h-screen w-screen text-white flex flex-col items-center justify-center relative p-4 sm:p-8">
+<body data-theme="classic" class="min-h-screen w-screen overflow-hidden text-white font-sans select-none relative flex items-center justify-center">
 
-    <!-- Subtle Ambient Background Glows -->
+    <!-- Soft Ambient Glow Orbs -->
     <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div class="ambient-glow absolute -top-28 left-1/4 w-[28rem] h-[28rem] rounded-full blur-3xl transition-colors duration-700" style="background: var(--glow-1);"></div>
-        <div class="ambient-glow absolute -bottom-32 right-1/4 w-[30rem] h-[30rem] rounded-full blur-3xl transition-colors duration-700" style="background: var(--glow-2); animation-delay: -7s;"></div>
+        <div class="ambient-glow absolute -bottom-32 right-1/4 w-[32rem] h-[32rem] rounded-full blur-3xl transition-colors duration-700" style="background: var(--glow-2); animation-delay: -7s;"></div>
     </div>
 
-    <!-- Interactive Petal Confetti & Theme Ambient Overlay Canvas -->
-    <canvas id="sparkle-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-30"></canvas>
+    <!-- === EXTRA FESTIVE CHRISTMAS TOP GARLAND & STRING LIGHTS === -->
+    <div class="xmas-only pointer-events-none fixed top-0 left-0 right-0 z-10 overflow-hidden">
+        <svg viewBox="0 0 1440 96" class="w-full h-14 sm:h-20 md:h-24" preserveAspectRatio="none">
+            <!-- Lush dark pine garland swags -->
+            <path d="M-10,6 Q180,58 360,12 Q540,58 720,12 Q900,58 1080,12 Q1260,58 1450,6" fill="none" stroke="#14532D" stroke-width="18" stroke-linecap="round"/>
+            <path d="M-10,6 Q180,58 360,12 Q540,58 720,12 Q900,58 1080,12 Q1260,58 1450,6" fill="none" stroke="#166534" stroke-width="11" stroke-linecap="round" stroke-dasharray="14 8"/>
+            <!-- Gold tinsel ribbon along wire -->
+            <path d="M-10,8 Q180,62 360,14 Q540,62 720,14 Q900,62 1080,14 Q1260,62 1450,8" fill="none" stroke="#FACC15" stroke-width="2" opacity="0.75"/>
 
-    <!-- Main Centerpiece Container -->
-    <main class="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center gap-2 sm:gap-3 pt-16 sm:pt-12">
+            <!-- Glowing multicolored string light bulbs -->
+            <circle cx="90" cy="36" r="8" fill="#EF4444" class="xmas-bulb" style="animation-delay:0s"/>
+            <circle cx="180" cy="48" r="9" fill="#FDE047" class="xmas-bulb" style="animation-delay:0.35s"/>
+            <circle cx="270" cy="38" r="8" fill="#34D399" class="xmas-bulb" style="animation-delay:0.7s"/>
+            <circle cx="360" cy="24" r="9" fill="#38BDF8" class="xmas-bulb" style="animation-delay:1.05s"/>
+            <circle cx="450" cy="38" r="8" fill="#EF4444" class="xmas-bulb" style="animation-delay:0.2s"/>
+            <circle cx="540" cy="48" r="9" fill="#F472B6" class="xmas-bulb" style="animation-delay:0.55s"/>
+            <circle cx="630" cy="38" r="8" fill="#FDE047" class="xmas-bulb" style="animation-delay:0.9s"/>
+            <circle cx="720" cy="24" r="9" fill="#EF4444" class="xmas-bulb" style="animation-delay:1.25s"/>
+            <circle cx="810" cy="38" r="8" fill="#34D399" class="xmas-bulb" style="animation-delay:0.15s"/>
+            <circle cx="900" cy="48" r="9" fill="#FDE047" class="xmas-bulb" style="animation-delay:0.5s"/>
+            <circle cx="990" cy="38" r="8" fill="#38BDF8" class="xmas-bulb" style="animation-delay:0.85s"/>
+            <circle cx="1080" cy="24" r="9" fill="#F472B6" class="xmas-bulb" style="animation-delay:1.2s"/>
+            <circle cx="1170" cy="38" r="8" fill="#EF4444" class="xmas-bulb" style="animation-delay:0.4s"/>
+            <circle cx="1260" cy="48" r="9" fill="#FDE047" class="xmas-bulb" style="animation-delay:0.75s"/>
+            <circle cx="1350" cy="36" r="8" fill="#34D399" class="xmas-bulb" style="animation-delay:1.1s"/>
 
-        <!-- Animated Waving EuroSchool Flag Canvas -->
-        <div class="relative flex flex-col items-center group cursor-pointer" id="flag-wrapper" title="Click flag or press Space for breeze & Lehra Do!">
-            <canvas id="flag-canvas" class="w-[270px] h-[172px] sm:w-[360px] sm:h-[228px] md:w-[420px] md:h-[266px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-[1.02]"></canvas>
-            <span id="flag-hint" class="text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-white/55 group-hover:text-white transition-colors -mt-1">
-                Click flag or press Space for breeze &amp; Lehra Do
+            <!-- Hanging Christmas baubles at swag peaks -->
+            <g class="xmas-sway" style="animation-delay:0.2s">
+                <line x1="360" y1="12" x2="360" y2="54" stroke="#FACC15" stroke-width="2"/>
+                <circle cx="360" cy="64" r="11" fill="#DC2626"/>
+                <circle cx="356" cy="60" r="3" fill="#FCA5A5" opacity="0.7"/>
+            </g>
+            <g class="xmas-sway" style="animation-delay:1.1s">
+                <line x1="720" y1="12" x2="720" y2="56" stroke="#FACC15" stroke-width="2"/>
+                <circle cx="720" cy="67" r="12" fill="#F59E0B"/>
+                <circle cx="716" cy="63" r="3.5" fill="#FEF3C7" opacity="0.8"/>
+            </g>
+            <g class="xmas-sway" style="animation-delay:0.6s">
+                <line x1="1080" y1="12" x2="1080" y2="54" stroke="#FACC15" stroke-width="2"/>
+                <circle cx="1080" cy="64" r="11" fill="#16A34A"/>
+                <circle cx="1076" cy="60" r="3" fill="#86EFAC" opacity="0.7"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- === EXTRA FESTIVE CHRISTMAS BOTTOM WINTER SILHOUETTE (SNOW, PINES, PRESENTS & SNOWMAN) === -->
+    <div class="xmas-only pointer-events-none fixed bottom-0 left-0 right-0 z-0 overflow-hidden opacity-90">
+        <svg viewBox="0 0 1440 160" class="w-full h-24 sm:h-32 md:h-40" preserveAspectRatio="xMidYMax slice">
+            <!-- Soft snowy rolling hills -->
+            <path d="M0,160 L0,128 Q260,82 540,126 Q860,168 1180,108 Q1320,86 1440,118 L1440,160 Z" fill="rgba(226,232,240,0.16)"/>
+            <path d="M0,160 L0,138 Q320,108 680,140 Q1040,168 1440,128 L1440,160 Z" fill="rgba(241,245,249,0.22)"/>
+
+            <!-- Left Pine Trees -->
+            <g transform="translate(55, 134)">
+                <rect x="-5" y="0" width="10" height="18" fill="#451A03"/>
+                <polygon points="0,-78 -36,-24 36,-24" fill="#14532D"/>
+                <polygon points="0,-54 -42,2 42,2" fill="#166534"/>
+                <polygon points="0,-78 -14,-56 14,-56" fill="#FFFFFF" opacity="0.85"/>
+                <circle cx="0" cy="-82" r="5" fill="#FDE047"/>
+                <circle cx="-12" cy="-36" r="3" fill="#EF4444"/>
+                <circle cx="14" cy="-14" r="3" fill="#FDE047"/>
+                <circle cx="-18" cy="-8" r="3" fill="#38BDF8"/>
+            </g>
+            <g transform="translate(122, 140) scale(0.76)">
+                <rect x="-5" y="0" width="10" height="18" fill="#451A03"/>
+                <polygon points="0,-78 -34,-24 34,-24" fill="#166534"/>
+                <polygon points="0,-52 -40,4 40,4" fill="#15803D"/>
+                <circle cx="0" cy="-82" r="5" fill="#FDE047"/>
+                <circle cx="10" cy="-34" r="3" fill="#EF4444"/>
+                <circle cx="-12" cy="-12" r="3" fill="#FDE047"/>
+            </g>
+
+            <!-- Left Gift Boxes -->
+            <g transform="translate(178, 126)">
+                <rect x="0" y="6" width="26" height="22" rx="2" fill="#DC2626"/>
+                <rect x="10" y="6" width="6" height="22" fill="#FDE047"/>
+                <rect x="0" y="14" width="26" height="5" fill="#FDE047"/>
+                <rect x="28" y="13" width="20" height="15" rx="2" fill="#16A34A"/>
+                <rect x="35" y="13" width="5" height="15" fill="#FFFFFF"/>
+            </g>
+
+            <!-- Right Snowman -->
+            <g transform="translate(1235, 134)">
+                <circle cx="0" cy="-12" r="20" fill="#F8FAFC"/>
+                <circle cx="0" cy="-40" r="14" fill="#FFFFFF"/>
+                <circle cx="0" cy="-61" r="10" fill="#FFFFFF"/>
+                <!-- Red Scarf -->
+                <rect x="-11" y="-53" width="22" height="5" rx="2.5" fill="#DC2626"/>
+                <rect x="4" y="-50" width="5" height="14" rx="2" fill="#DC2626"/>
+                <!-- Eyes & Carrot Nose -->
+                <circle cx="-3.5" cy="-63" r="1.4" fill="#0F172A"/>
+                <circle cx="3.5" cy="-63" r="1.4" fill="#0F172A"/>
+                <polygon points="0,-60 8,-58 0,-56.5" fill="#F97316"/>
+                <!-- Top Hat -->
+                <rect x="-10" y="-71" width="20" height="3" rx="1" fill="#0F172A"/>
+                <rect x="-6.5" y="-83" width="13" height="12" rx="1" fill="#0F172A"/>
+                <rect x="-6.5" y="-74" width="13" height="3" fill="#DC2626"/>
+                <!-- Buttons -->
+                <circle cx="0" cy="-43" r="1.5" fill="#0F172A"/>
+                <circle cx="0" cy="-35" r="1.5" fill="#0F172A"/>
+            </g>
+
+            <!-- Right Decorated Tree & Presents -->
+            <g transform="translate(1352, 136) scale(1.06)">
+                <rect x="-5" y="0" width="10" height="18" fill="#451A03"/>
+                <polygon points="0,-82 -36,-26 36,-26" fill="#14532D"/>
+                <polygon points="0,-54 -44,2 44,2" fill="#166534"/>
+                <polygon points="0,-82 -14,-58 14,-58" fill="#FFFFFF" opacity="0.85"/>
+                <polygon points="0,-96 3,-87 12,-87 5,-81 8,-72 0,-78 -8,-72 -5,-81 -12,-87 -3,-87" fill="#FDE047"/>
+                <circle cx="-12" cy="-38" r="3.2" fill="#EF4444"/>
+                <circle cx="14" cy="-32" r="3" fill="#FDE047"/>
+                <circle cx="-18" cy="-10" r="3.2" fill="#F472B6"/>
+                <circle cx="12" cy="-12" r="3.2" fill="#38BDF8"/>
+            </g>
+            <g transform="translate(1278, 126)">
+                <rect x="0" y="9" width="22" height="19" rx="2" fill="#2563EB"/>
+                <rect x="8.5" y="9" width="5" height="19" fill="#FDE047"/>
+                <rect x="0" y="16" width="22" height="4.5" fill="#FDE047"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- === FRIENDSHIP THEME OVERLAY: 5 STICKMEN HOLDING HANDS === -->
+    <div class="friendship-only pointer-events-none fixed bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 z-10 w-[94vw] max-w-[490px] flex justify-center">
+        <svg viewBox="0 0 480 120" class="w-full h-24 sm:h-28 drop-shadow-[0_8px_18px_rgba(0,0,0,0.42)]" role="img" aria-label="Five cheerful stickmen holding hands in friendship">
+            <!-- Soft warm horizon arc -->
+            <path d="M28,107 Q240,94 452,107" fill="none" stroke="rgba(253,230,138,0.28)" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Ground shadows pulsing in sync with the joyful hop -->
+            <ellipse cx="120" cy="105" rx="14" ry="3.5" fill="rgba(0,0,0,0.35)" class="friend-shadow"/>
+            <ellipse cx="180" cy="105" rx="14" ry="3.5" fill="rgba(0,0,0,0.35)" class="friend-shadow"/>
+            <ellipse cx="240" cy="105" rx="14" ry="3.5" fill="rgba(0,0,0,0.35)" class="friend-shadow"/>
+            <ellipse cx="300" cy="105" rx="14" ry="3.5" fill="rgba(0,0,0,0.35)" class="friend-shadow"/>
+            <ellipse cx="360" cy="105" rx="14" ry="3.5" fill="rgba(0,0,0,0.35)" class="friend-shadow"/>
+
+            <!-- Floating little friendship hearts & sparkles -->
+            <path d="M150,28 C146,23 140,26 144,32 L150,37 L156,32 C160,26 154,23 150,28 Z" fill="#FB7185" class="friend-heart-float" style="animation-delay:0s"/>
+            <path d="M240,20 C235,14 228,18 233,25 L240,31 L247,25 C252,18 245,14 240,20 Z" fill="#FDE047" class="friend-heart-float" style="animation-delay:0.8s"/>
+            <path d="M330,28 C326,23 320,26 324,32 L330,37 L336,32 C340,26 334,23 330,28 Z" fill="#2DD4BF" class="friend-heart-float" style="animation-delay:1.5s"/>
+
+            <!-- Linked Chain of 5 Stickmen (kept inside one group so joined hands stay locked together!) -->
+            <g class="friend-chain" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Connected inner arms holding hands -->
+                <path d="M120,60 L150,68 L180,60 L210,68 L240,60 L270,68 L300,60 L330,68 L360,60" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>
+
+                <!-- Outer waving arms -->
+                <path d="M120,60 L98,46 L90,32" fill="none" stroke="#FFFFFF" stroke-width="3.8" class="friend-wave-left"/>
+                <path d="M360,60 L382,46 L390,32" fill="none" stroke="#FFFFFF" stroke-width="3.8" class="friend-wave-right"/>
+
+                <!-- Stickman 1 (Sunny Yellow) -->
+                <line x1="120" y1="53" x2="120" y2="81" stroke="#FFFFFF" stroke-width="4"/>
+                <line x1="120" y1="81" x2="110" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <line x1="120" y1="81" x2="130" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <circle cx="120" cy="42" r="11" fill="#FDE047" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="116.5" cy="39.5" r="1.4" fill="#1F2937"/>
+                <circle cx="123.5" cy="39.5" r="1.4" fill="#1F2937"/>
+                <path d="M115.5,44 Q120,48.5 124.5,44" fill="none" stroke="#1F2937" stroke-width="1.6"/>
+
+                <!-- Stickman 2 (Teal) -->
+                <line x1="180" y1="53" x2="180" y2="81" stroke="#FFFFFF" stroke-width="4"/>
+                <line x1="180" y1="81" x2="170" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <line x1="180" y1="81" x2="190" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <circle cx="180" cy="42" r="11" fill="#2DD4BF" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="176.5" cy="39.5" r="1.4" fill="#0F172A"/>
+                <circle cx="183.5" cy="39.5" r="1.4" fill="#0F172A"/>
+                <path d="M175.5,44 Q180,48.5 184.5,44" fill="none" stroke="#0F172A" stroke-width="1.6"/>
+
+                <!-- Stickman 3 (Center, Coral Pink) -->
+                <line x1="240" y1="53" x2="240" y2="81" stroke="#FFFFFF" stroke-width="4"/>
+                <line x1="240" y1="81" x2="230" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <line x1="240" y1="81" x2="250" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <circle cx="240" cy="42" r="11.5" fill="#FB7185" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="236.5" cy="39.5" r="1.4" fill="#1F1118"/>
+                <circle cx="243.5" cy="39.5" r="1.4" fill="#1F1118"/>
+                <path d="M235.5,44 Q240,48.5 244.5,44" fill="none" stroke="#1F1118" stroke-width="1.6"/>
+
+                <!-- Stickman 4 (Sky Blue) -->
+                <line x1="300" y1="53" x2="300" y2="81" stroke="#FFFFFF" stroke-width="4"/>
+                <line x1="300" y1="81" x2="290" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <line x1="300" y1="81" x2="310" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <circle cx="300" cy="42" r="11" fill="#38BDF8" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="296.5" cy="39.5" r="1.4" fill="#0F172A"/>
+                <circle cx="303.5" cy="39.5" r="1.4" fill="#0F172A"/>
+                <path d="M295.5,44 Q300,48.5 304.5,44" fill="none" stroke="#0F172A" stroke-width="1.6"/>
+
+                <!-- Stickman 5 (Warm Peach) -->
+                <line x1="360" y1="53" x2="360" y2="81" stroke="#FFFFFF" stroke-width="4"/>
+                <line x1="360" y1="81" x2="350" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <line x1="360" y1="81" x2="370" y2="102" stroke="#FFFFFF" stroke-width="3.8"/>
+                <circle cx="360" cy="42" r="11" fill="#FDBA74" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="356.5" cy="39.5" r="1.4" fill="#1F2937"/>
+                <circle cx="363.5" cy="39.5" r="1.4" fill="#1F2937"/>
+                <path d="M355.5,44 Q360,48.5 364.5,44" fill="none" stroke="#1F2937" stroke-width="1.6"/>
+
+                <!-- Glowing clasped-hand points -->
+                <circle cx="150" cy="68" r="3.4" fill="#FDE047" class="hand-clasp-dot"/>
+                <circle cx="210" cy="68" r="3.4" fill="#FDE047" class="hand-clasp-dot" style="animation-delay:0.4s"/>
+                <circle cx="270" cy="68" r="3.4" fill="#FDE047" class="hand-clasp-dot" style="animation-delay:0.8s"/>
+                <circle cx="330" cy="68" r="3.4" fill="#FDE047" class="hand-clasp-dot" style="animation-delay:1.2s"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- === CARENESS THEME OVERLAY: 3 STICKMEN (2 FIGHTING, 1 SORTING IT OUT) === -->
+    <div class="careness-only pointer-events-none fixed bottom-12 sm:bottom-14 left-1/2 -translate-x-1/2 z-10 w-[94vw] max-w-[470px] flex justify-center">
+        <svg viewBox="0 0 460 130" class="w-full h-24 sm:h-28 drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]" role="img" aria-label="Three stickmen where two are fighting and the caring one in the middle calms them down">
+            <!-- Soft blush ground arc -->
+            <path d="M40,115 Q230,104 420,115" fill="none" stroke="rgba(251,207,232,0.28)" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Ground shadows -->
+            <ellipse cx="158" cy="113" rx="16" ry="3.5" fill="rgba(0,0,0,0.34)"/>
+            <ellipse cx="230" cy="113" rx="16" ry="3.5" fill="rgba(0,0,0,0.36)"/>
+            <ellipse cx="302" cy="113" rx="16" ry="3.5" fill="rgba(0,0,0,0.34)"/>
+
+            <!-- Expanding calming pink aura ring from middle peacemaker -->
+            <circle cx="230" cy="58" r="30" fill="none" stroke="#F472B6" stroke-width="2.5" class="care-ripple"/>
+            <circle cx="230" cy="58" r="30" fill="none" stroke="#FBCFE8" stroke-width="1.8" class="care-ripple" style="animation-delay:0.35s"/>
+
+            <!-- Fight comic sparks flashing near fighters during argument phase -->
+            <polygon points="196,36 199,43 206,42 200,47 204,54 196,49 189,54 193,47 187,42 194,43" fill="#FDE047" class="pow-flash"/>
+            <polygon points="264,36 267,43 274,42 268,47 272,54 264,49 257,54 261,47 255,42 262,43" fill="#FDE047" class="pow-flash" style="animation-delay:0.15s"/>
+
+            <!-- Speech bubble popping above the peacemaker -->
+            <g class="peace-bubble">
+                <rect x="184" y="4" width="92" height="23" rx="11.5" fill="#FFFFFF" stroke="#F472B6" stroke-width="1.8"/>
+                <polygon points="224,26 230,33 236,26" fill="#FFFFFF"/>
+                <text x="230" y="19" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#BE185D">♥ Be kind!</text>
+            </g>
+
+            <!-- LEFT FIGHTER (Rose-Pink, angry & lunging right) -->
+            <g class="fighter-left" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Comic anger vein mark -->
+                <g class="anger-mark" fill="none" stroke="#FB7185" stroke-width="2">
+                    <path d="M130,27 Q133,30 130,33"/>
+                    <path d="M138,27 Q135,30 138,33"/>
+                    <path d="M131,26 Q134,29 137,26"/>
+                    <path d="M131,34 Q134,31 137,34"/>
+                </g>
+                <!-- Body & stance -->
+                <line x1="158" y1="62" x2="158" y2="90" stroke="#FFE4E6" stroke-width="4"/>
+                <line x1="158" y1="90" x2="144" y2="112" stroke="#FFE4E6" stroke-width="3.8"/>
+                <line x1="158" y1="90" x2="171" y2="112" stroke="#FFE4E6" stroke-width="3.8"/>
+                <!-- Back fighting arm -->
+                <path d="M158,69 L140,62 L144,52" fill="none" stroke="#FFE4E6" stroke-width="3.6" class="fighter-arm-lb"/>
+                <!-- Front jabbing arm + fist -->
+                <g class="fighter-arm-lf">
+                    <line x1="158" y1="69" x2="191" y2="57" stroke="#FFE4E6" stroke-width="3.8"/>
+                    <circle cx="192" cy="56" r="3.8" fill="#FB7185"/>
+                </g>
+                <!-- Head with angry expression -->
+                <circle cx="158" cy="50" r="11.5" fill="#FFE4E6" stroke="#FB7185" stroke-width="2.5"/>
+                <line x1="157" y1="45" x2="165" y2="48" stroke="#881337" stroke-width="2"/>
+                <circle cx="162" cy="50.5" r="1.4" fill="#881337"/>
+                <path d="M156,56.5 Q161,53.5 165,56.5" fill="none" stroke="#881337" stroke-width="1.6"/>
+            </g>
+
+            <!-- RIGHT FIGHTER (Peach-Orange, angry & lunging left) -->
+            <g class="fighter-right" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Comic anger vein mark -->
+                <g class="anger-mark" fill="none" stroke="#FB923C" stroke-width="2">
+                    <path d="M322,27 Q325,30 322,33"/>
+                    <path d="M330,27 Q327,30 330,33"/>
+                    <path d="M323,26 Q326,29 329,26"/>
+                    <path d="M323,34 Q326,31 329,34"/>
+                </g>
+                <!-- Body & stance -->
+                <line x1="302" y1="62" x2="302" y2="90" stroke="#FFEDD5" stroke-width="4"/>
+                <line x1="302" y1="90" x2="289" y2="112" stroke="#FFEDD5" stroke-width="3.8"/>
+                <line x1="302" y1="90" x2="316" y2="112" stroke="#FFEDD5" stroke-width="3.8"/>
+                <!-- Back fighting arm -->
+                <path d="M302,69 L320,62 L316,52" fill="none" stroke="#FFEDD5" stroke-width="3.6" class="fighter-arm-rb"/>
+                <!-- Front jabbing arm + fist -->
+                <g class="fighter-arm-rf">
+                    <line x1="302" y1="69" x2="269" y2="57" stroke="#FFEDD5" stroke-width="3.8"/>
+                    <circle cx="268" cy="56" r="3.8" fill="#FB923C"/>
+                </g>
+                <!-- Head with angry expression -->
+                <circle cx="302" cy="50" r="11.5" fill="#FFEDD5" stroke="#FB923C" stroke-width="2.5"/>
+                <line x1="303" y1="45" x2="295" y2="48" stroke="#7C2D12" stroke-width="2"/>
+                <circle cx="298" cy="50.5" r="1.4" fill="#7C2D12"/>
+                <path d="M295,56.5 Q299,53.5 304,56.5" fill="none" stroke="#7C2D12" stroke-width="1.6"/>
+            </g>
+
+            <!-- MIDDLE PEACEMAKER (Crisp White + Pink Glow, calming both fighters!) -->
+            <g class="peace-stickman" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="230" cy="48" r="20" fill="rgba(244,114,182,0.22)"/>
+                <!-- Body & steady calming stance -->
+                <line x1="230" y1="60.5" x2="230" y2="90" stroke="#FFFFFF" stroke-width="4.2"/>
+                <line x1="230" y1="90" x2="218" y2="112" stroke="#FFFFFF" stroke-width="4"/>
+                <line x1="230" y1="90" x2="242" y2="112" stroke="#FFFFFF" stroke-width="4"/>
+                <!-- Outstretched calming arms with gentle open palms -->
+                <g class="peace-arm-l">
+                    <line x1="230" y1="68" x2="190" y2="66" stroke="#FFFFFF" stroke-width="3.8"/>
+                    <line x1="189" y1="61" x2="189" y2="71" stroke="#FBCFE8" stroke-width="3.5"/>
+                </g>
+                <g class="peace-arm-r">
+                    <line x1="230" y1="68" x2="270" y2="66" stroke="#FFFFFF" stroke-width="3.8"/>
+                    <line x1="271" y1="61" x2="271" y2="71" stroke="#FBCFE8" stroke-width="3.5"/>
+                </g>
+                <!-- Head with kind smile -->
+                <circle cx="230" cy="48" r="12.5" fill="#FFFFFF" stroke="#F472B6" stroke-width="2.6"/>
+                <circle cx="226" cy="46" r="1.4" fill="#881337"/>
+                <circle cx="234" cy="46" r="1.4" fill="#881337"/>
+                <path d="M225,51.5 Q230,56.5 235,51.5" fill="none" stroke="#881337" stroke-width="1.7"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Interactive Rosette Confetti & Ambient Theme Particles Canvas -->
+    <canvas id="sparkle-canvas" class="pointer-events-none fixed inset-0 z-10 w-full h-full"></canvas>
+
+    <!-- === TOP-LEFT: THEMES TAB BAR (EXPANDED BY DEFAULT AT STARTUP) === -->
+    <div id="themes-panel" class="fixed top-3 left-3 sm:top-5 sm:left-5 z-30 flex flex-col items-start gap-2 max-w-[66vw] sm:max-w-[72vw]">
+        <button onclick="toggleThemesPanel()" id="themes-toggle-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-white shadow-lg transition-all cursor-pointer">
+            <svg class="w-4 h-4 theme-accent-soft" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+            </svg>
+            <span>Themes</span>
+            <svg id="themes-chevron" class="w-3.5 h-3.5 transition-transform duration-300 rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
+
+        <!-- Theme Tab Pills (Shown immediately at startup!) -->
+        <div id="themes-bar" class="flex flex-wrap items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-950/60 border border-white/15 backdrop-blur-lg shadow-2xl transition-all duration-300">
+            <!-- Populated via JS -->
+        </div>
+    </div>
+
+    <!-- === TOP-RIGHT: TIA & TOFU MORAL STORIES BUTTON === -->
+    <div class="fixed top-3 right-3 sm:top-5 sm:right-5 z-30">
+        <button onclick="openStoriesModal(event)" class="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wide text-white shadow-lg transition-all cursor-pointer group">
+            <span class="flex items-center justify-center w-5 h-5 rounded-md theme-accent-bg text-white group-hover:scale-110 transition-transform">
+                <svg class="w-3 h-3 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </span>
+            <span class="hidden sm:inline">Tia &amp; Tofu Moral Stories</span>
+            <span class="sm:hidden">Stories</span>
+        </button>
+    </div>
+
+    <!-- === MAIN CENTERED SMARTBOARD STAGE === -->
+    <main class="relative z-20 flex flex-col items-center justify-center text-center px-4 w-full max-w-6xl gap-4 sm:gap-6 pt-16 sm:pt-10 pb-14 sm:pb-10">
+
+        <!-- Animated Waving Official EuroSchool Flag Canvas -->
+        <div class="relative flex flex-col items-center group cursor-pointer" id="flag-wrapper" title="Click flag or press Space for breeze!">
+            <canvas id="flag-canvas" class="w-[270px] h-[172px] sm:w-[360px] sm:h-[228px] md:w-[420px] md:h-[266px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.52)] transition-transform duration-300 group-hover:scale-[1.02]"></canvas>
+            <span class="text-[10px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-white/55 group-hover:text-white transition-colors -mt-1">
+                Click flag or press Space for breeze
             </span>
         </div>
 
-        <!-- Crisp Digital Time Display -->
-        <div class="flex items-baseline justify-center font-mono font-extrabold tracking-tight leading-none my-1 sm:my-2">
-            <span id="clock-hours" class="text-[4.4rem] sm:text-[8.0rem] md:text-[10.0rem] lg:text-[11.8rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">12</span>
-            <span class="text-[3.8rem] sm:text-[7.0rem] md:text-[9.0rem] lg:text-[10.3rem] theme-accent-text colon-animate mx-1 sm:mx-2">:</span>
-            <span id="clock-minutes" class="text-[4.4rem] sm:text-[8.0rem] md:text-[10.0rem] lg:text-[11.8rem] text-white tabular-nums drop-shadow-[0_10px_28px_rgba(0,0,0,0.5)]">00</span>
-
-            <!-- Seconds & AM/PM Stack -->
-            <div class="flex flex-col items-start justify-center ml-3 sm:ml-6 self-center gap-1.5 sm:gap-3">
-                <span id="clock-ampm" class="theme-ampm px-3 py-1 sm:px-4 sm:py-1.5 rounded-xl font-sans text-lg sm:text-3xl md:text-4xl font-extrabold tracking-wider">
-                    AM
-                </span>
-                <span id="clock-seconds" class="text-2xl sm:text-5xl md:text-6xl font-bold theme-accent-soft tabular-nums">
-                    00
-                </span>
+        <!-- Big Crisp System Time Display -->
+        <div class="flex items-baseline justify-center gap-2 sm:gap-4">
+            <div id="clock-display" class="font-mono font-extrabold text-white leading-none tracking-tight tabular-nums drop-shadow-[0_12px_36px_rgba(0,0,0,0.48)] flex items-baseline text-[13.5vw] sm:text-[11.5vw] md:text-[10.5vw] xl:text-[8.8rem]">
+                <span id="hours">12</span><span class="colon-animate theme-colon mx-0.5 sm:mx-1">:</span><span id="minutes">00</span><span class="colon-animate theme-colon mx-0.5 sm:mx-1">:</span><span id="seconds" class="theme-accent-soft text-[0.72em] opacity-95">00</span>
             </div>
+
+            <!-- AM / PM Badge -->
+            <span id="ampm" class="theme-ampm-pill px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-xl font-extrabold text-base sm:text-2xl md:text-3xl tracking-wider">
+                PM
+            </span>
         </div>
 
-        <!-- Clean Formatted Date Pill -->
+        <!-- Date Pill (Contains the secret clickable dot for "Grind For Euro Flags"!) -->
         <div class="theme-date-pill inline-flex items-center gap-2.5 sm:gap-3.5 px-5 py-2 sm:px-7 sm:py-3 rounded-full border backdrop-blur-md shadow-xl">
             <span id="day-name" class="text-sm sm:text-xl md:text-2xl font-extrabold uppercase tracking-widest theme-accent-soft">
-                Thursday
+                Friday
             </span>
-            <span class="w-1.5 h-1.5 rounded-full theme-accent-bg"></span>
+            <button onclick="openMinigameModal()" id="secret-dot-btn" class="w-2.5 h-2.5 rounded-full theme-accent-bg cursor-pointer hover:scale-150 transition-transform shadow-[0_0_10px_var(--accent-glow)]" title="?" aria-label="Open secret minigame"></button>
             <span id="date-text" class="text-sm sm:text-xl md:text-2xl font-semibold text-white/95 tracking-wide">
-                17 December 2026
+                18 December 2026
             </span>
         </div>
 
-        <!-- Subtle Theme Tagline (shown gracefully for themed modes) -->
-        <p id="theme-tagline" class="hidden text-[11px] sm:text-sm font-medium tracking-[0.14em] theme-accent-soft opacity-85 mt-0.5 italic"></p>
+        <!-- Updates Everyday! Badge & Active Theme Tagline -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-0.5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.09] border border-white/20 text-[10px] sm:text-xs font-extrabold tracking-[0.18em] uppercase theme-accent-soft shadow-md backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></span>
+                Updates Everyday!
+            </span>
+            <p id="theme-tagline" class="hidden text-[11px] sm:text-sm font-medium tracking-[0.1em] theme-accent-soft italic"></p>
+        </div>
 
     </main>
 
-    <!-- Creator Attribution Footer Badge -->
-    <footer class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 pointer-events-none max-w-[62vw] sm:max-w-none">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-md">
-            <span class="w-1.5 h-1.5 shrink-0 rounded-full theme-accent-bg"></span>
-            <span class="text-[10px] sm:text-xs font-semibold tracking-wide text-white/80 leading-snug">
-                Made By Rudra Bhagat, Syon Nayak And Mirza Ayan Ali Baig
-            </span>
+    <!-- === BOTTOM-LEFT: CREATOR ATTRIBUTION BADGE === -->
+    <div class="fixed bottom-3 left-3 sm:bottom-5 sm:left-6 z-20 max-w-[66vw] sm:max-w-none">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md text-[10px] sm:text-xs font-semibold text-white/80 shadow-lg">
+            <span class="w-1.5 h-1.5 rounded-full theme-accent-bg shrink-0"></span>
+            <span class="truncate">Made By <span class="text-white font-bold">Rudra Bhagat</span>, <span class="text-white font-bold">Syon Nayak</span> And <span class="text-white font-bold">Mirza Ayan Ali Baig</span></span>
         </div>
-    </footer>
+    </div>
 
-    <!-- Top Starting Bar: Always-Visible Themes Tab (Left) & Tia & Tofu Stories (Right) -->
-    <header class="fixed top-3 left-3 right-3 sm:top-5 sm:left-6 sm:right-6 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-        <!-- Themes Tab Panel (Starts Expanded right on Load) -->
-        <nav class="pointer-events-auto flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-black/30 border border-white/15 backdrop-blur-md shadow-xl max-w-full" aria-label="Themes">
-            <button onclick="toggleThemesBar()" id="btn-themes-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer shrink-0" title="Show or hide themes">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 theme-accent-text" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 00-9 9c0 4.97 4.03 9 9 9 1.66 0 3-1.34 3-3 0-.77-.29-1.47-.78-2-.46-.5-.72-1.15-.72-1.85 0-1.52 1.23-2.75 2.75-2.75H18a3 3 0 003-3c0-4.42-4.03-8.4-9-8.4z"/>
-                    <circle cx="7.5" cy="11.5" r="1" fill="currentColor"/>
-                    <circle cx="10.5" cy="7.5" r="1" fill="currentColor"/>
-                    <circle cx="15" cy="7.8" r="1" fill="currentColor"/>
-                </svg>
-                <span>Themes</span>
-                <svg id="themes-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                </svg>
-            </button>
-
-            <div id="themes-tab-list" class="flex flex-wrap items-center gap-1 sm:gap-1.5">
-                <!-- Theme buttons populated dynamically via JS -->
-            </div>
-        </nav>
-
-        <!-- Top-Right Tia & Tofu Moral Stories Action Button -->
-        <div class="corner-controls pointer-events-auto flex items-center gap-2 ml-auto">
-            <button onclick="openStoriesModal(event)" id="btn-stories" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-white transition-all cursor-pointer shadow-lg" title="Watch Tia & Tofu Moral Stories">
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 theme-accent-soft fill-current transition-colors" viewBox="0 0 24 24">
-                    <path d="M8 5.14v14l11-7-11-7z"/>
-                </svg>
-                <span class="hidden sm:inline">Tia &amp; Tofu Moral Stories</span>
-                <span class="sm:hidden">Stories</span>
-            </button>
-        </div>
-    </header>
-
-    <!-- Discrete Bottom-Right Utility Buttons (Sound Toggle, 12H/24H & Fullscreen) -->
-    <div class="corner-controls fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2">
-        <button onclick="toggleSound()" id="btn-sound" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Lehra Do Flag Sound">
-            <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 theme-accent-soft" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-            </svg>
-            <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-rose-300 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"/>
-            </svg>
-        </button>
+    <!-- === BOTTOM-RIGHT: DISCRETE UTILITY BUTTONS (12H/24H & FULLSCREEN — NO SOUND!) === -->
+    <div class="corner-controls fixed bottom-3 right-3 sm:bottom-5 sm:right-6 z-20 flex items-center gap-2">
         <button onclick="toggleFormat()" id="btn-format" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-xs sm:text-sm font-bold tracking-wider text-white transition-all cursor-pointer" title="Switch between 12-hour and 24-hour time">
             12H
         </button>
-        <button onclick="toggleFullScreen()" id="btn-fullscreen" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/25 border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Fullscreen (F11)">
-            <svg id="icon-fs-enter" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+        <button onclick="toggleFullScreen()" id="btn-fullscreen" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-white transition-all cursor-pointer" title="Toggle Fullscreen">
+            <svg id="fs-icon-expand" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
             </svg>
-            <svg id="icon-fs-exit" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+            <svg id="fs-icon-compress" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0h-4m4 0v4m-5 7l5 5m0 0v-4m0 4h-4m-7-5l-5 5m0 0h4m-4 0v-4"/>
             </svg>
         </button>
     </div>
 
-    <!-- Tia & Tofu Moral Stories Classroom Player Modal -->
-    <div id="stories-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md transition-opacity duration-200" onclick="if(event.target === this) closeStoriesModal()">
-        <div class="relative w-full max-w-4xl rounded-2xl border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.75)] overflow-hidden flex flex-col" style="background: var(--modal-surface);">
-            <!-- EuroSchool Header -->
-            <div class="flex items-center justify-between px-5 py-3.5 sm:px-6 sm:py-4 border-b border-white/15" style="background: linear-gradient(90deg, var(--modal-from), var(--modal-to));">
+    <!-- === MODAL 1: TIA & TOFU MORAL STORIES PLAYER === -->
+    <div id="stories-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md" onclick="if(event.target === this) closeStoriesModal()">
+        <div class="relative w-full max-w-4xl rounded-2xl border border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.8)] overflow-hidden flex flex-col" style="background: var(--modal-surface);">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/15" style="background: linear-gradient(90deg, var(--modal-from), var(--modal-to));">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-white fill-current" viewBox="0 0 24 24">
-                            <path d="M8 5.14v14l11-7-11-7z"/>
+                    <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white/15 shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
                         </svg>
-                    </div>
+                    </span>
                     <div class="min-w-0">
-                        <h2 id="story-modal-title" class="text-sm sm:text-lg font-extrabold text-white tracking-wide truncate">
-                            Tia &amp; Tofu — Moral Stories
-                        </h2>
-                        <p id="story-modal-subtitle" class="text-[11px] sm:text-xs font-medium text-white/80 truncate">
-                            T-Series Kids Hut • EuroSchool Classroom Story Time
-                        </p>
+                        <h2 class="text-sm sm:text-lg font-extrabold text-white tracking-wide truncate">Tia &amp; Tofu Moral Stories</h2>
+                        <p id="story-subtitle" class="text-[11px] sm:text-xs text-white/80 font-medium truncate">T-Series Kids Hut • Classroom Storytime</p>
                     </div>
                 </div>
-                <button onclick="closeStoriesModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-all cursor-pointer shrink-0 ml-3" title="Close (ESC)" aria-label="Close modal">
+                <button onclick="closeStoriesModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/25 text-white transition-all cursor-pointer shrink-0" title="Close (ESC)">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -341,34 +971,162 @@
             </div>
 
             <!-- Episode Selector Bar -->
-            <div id="story-episode-bar" class="story-scroll flex items-center gap-2 px-4 py-2.5 sm:px-6 border-b border-white/10 overflow-x-auto" style="background: var(--modal-bar);">
-                <!-- Populated dynamically via JS -->
+            <div id="episode-bar" class="flex items-center gap-2 px-4 py-2.5 sm:px-6 overflow-x-auto no-scrollbar border-b border-white/10" style="background: var(--modal-bar);">
+                <!-- Populated via JS -->
             </div>
 
-            <!-- Responsive 16:9 Video Player -->
+            <!-- 16:9 Responsive Video Frame -->
             <div class="relative w-full aspect-video bg-black">
                 <iframe
                     id="stories-iframe"
                     class="w-full h-full border-0"
                     src=""
-                    title="Tia & Tofu Moral Stories"
+                    title="Tia and Tofu Moral Stories"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen>
                 </iframe>
             </div>
 
-            <!-- Footer Note -->
-            <div class="px-5 py-2.5 sm:px-6 flex items-center justify-between text-[11px] sm:text-xs text-white/60 border-t border-white/10" style="background: var(--modal-bar);">
-                <span>Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white/85 font-mono text-[10px]">ESC</kbd> or click outside to return to clock</span>
-                <span class="hidden sm:inline font-semibold text-white/75">EuroSchool • Discover Yourself</span>
+            <!-- Footer -->
+            <div class="px-4 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-white/65 border-t border-white/10" style="background: var(--modal-bar);">
+                <span>Press <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white/90 font-mono text-[10px]">ESC</kbd> or click outside to return to clock</span>
+                <a id="story-direct-link" href="https://www.youtube.com/watch?v=lOAOKmleIpM" target="_blank" rel="noopener noreferrer" class="font-semibold theme-accent-soft hover:underline">
+                    Open on YouTube ↗
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- === MODAL 2: HIDDEN MINIGAME — "GRIND FOR EURO FLAGS" === -->
+    <div id="minigame-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-950/88 backdrop-blur-md" onclick="if(event.target === this) closeMinigameModal()">
+        <div class="relative w-full max-w-4xl max-h-[92vh] rounded-2xl border border-white/20 shadow-[0_24px_72px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col" style="background: var(--modal-surface);">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 border-b border-white/15" style="background: linear-gradient(90deg, var(--modal-from), var(--modal-to));">
+                <div class="min-w-0">
+                    <h2 class="text-base sm:text-xl font-black text-white tracking-wide flex items-center gap-2 truncate">
+                        <span>🚩</span> Grind For Euro Flags
+                        <span id="mg-stars-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-200 text-[11px] font-bold">⭐ 0</span>
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-white/80 font-medium truncate">Secret Smartboard Clicker • Auto-Saves • Updates Everyday!</p>
+                </div>
+                <button onclick="closeMinigameModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-all cursor-pointer shrink-0" title="Close (ESC)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Main Two-Column Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 flex-1">
+                <!-- LEFT: Flag Clicker Stage (5 cols) -->
+                <div id="mg-stage" class="md:col-span-5 flex flex-col items-center justify-between text-center p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/10 relative overflow-hidden min-h-[360px]">
+                    <!-- Floating Golden Flag Bonus Target -->
+                    <button id="mg-golden-flag" onclick="catchGoldenFlag()" class="hidden absolute z-30 golden-bob px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400 text-amber-950 font-black text-xs shadow-[0_0_24px_rgba(251,191,36,0.9)] border border-white cursor-pointer" title="Tap Golden Flag!">
+                        ✨ GOLDEN FLAG!
+                    </button>
+
+                    <!-- Totals -->
+                    <div class="w-full">
+                        <div class="text-[10px] uppercase tracking-[0.2em] text-white/60 font-bold">Euro Flags Banked</div>
+                        <div id="mg-count" class="text-4xl sm:text-5xl font-mono font-extrabold theme-accent-soft mt-1 tabular-nums">0</div>
+                        <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 mt-1.5 text-[11px] font-semibold text-white/80">
+                            <span id="mg-per-click">+1 / click</span>
+                            <span class="text-white/30">•</span>
+                            <span id="mg-per-sec">+0 / sec</span>
+                            <span id="mg-mult-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">x1.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Breeze Combo Meter -->
+                    <div class="w-full max-w-[230px] mt-3">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider mb-1">
+                            <span class="text-white/60">Breeze Combo</span>
+                            <span id="mg-combo-label" class="theme-accent-soft">x1 Normal</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden border border-white/10">
+                            <div id="mg-combo-bar" class="h-full rounded-full transition-all duration-100" style="width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-soft));"></div>
+                        </div>
+                    </div>
+
+                    <!-- Clickable Skin-Aware EuroSchool Flag Button -->
+                    <button id="mg-flag-btn" onclick="clickGrindFlag(event)" class="my-4 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white/10 hover:bg-white/15 border-2 border-white/25 shadow-[0_12px_36px_rgba(0,0,0,0.45)] flex flex-col items-center justify-center transition-colors cursor-pointer select-none focus:outline-none">
+                        <div id="mg-flag-svg-wrap" class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center pointer-events-none">
+                            <!-- Inline SVG flag updated dynamically by skin -->
+                        </div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/80 mt-0.5 pointer-events-none">Tap Flag</span>
+                    </button>
+
+                    <!-- Rank & Daily Bonus -->
+                    <div class="flex flex-col items-center gap-2 w-full">
+                        <div id="mg-rank" class="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold theme-accent-soft">
+                            Rank: New Student 🎒
+                        </div>
+                        <button onclick="claimDailyBonus()" id="mg-daily-btn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold transition-all cursor-pointer shadow-lg">
+                            Claim Daily Bonus (+25 🚩)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Shop / Skins / Badges & Prestige (7 cols) -->
+                <div class="md:col-span-7 flex flex-col gap-3 min-w-0">
+                    <!-- Sub-tabs -->
+                    <div class="flex items-center gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10">
+                        <button onclick="setMinigameTab('shop')" id="mg-tab-shop" class="flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                            🛒 Upgrades
+                        </button>
+                        <button onclick="setMinigameTab('skins')" id="mg-tab-skins" class="flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                            🎨 Skins
+                        </button>
+                        <button onclick="setMinigameTab('badges')" id="mg-tab-badges" class="flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer">
+                            🏆 Badges &amp; ⭐
+                        </button>
+                    </div>
+
+                    <!-- Tab Content Container -->
+                    <div id="mg-panel-content" class="flex flex-col gap-2 overflow-y-auto max-h-[340px] pr-1">
+                        <!-- Dynamically rendered -->
+                    </div>
+
+                    <!-- Footer Actions & Lifetime Stats -->
+                    <div class="mt-auto pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] text-white/60">
+                        <span id="mg-stats-line">Total Earned: 0 • Clicks: 0 • Golden: 0</span>
+                        <button onclick="handleResetClick()" id="mg-reset-btn" class="font-bold text-rose-300/80 hover:text-rose-200 underline cursor-pointer">
+                            Reset Progress
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         /**
-         * 0. THEME SYSTEM (CLASSIC, EURO RUST, EURO GREENERY, EURO RUMI, EURO CHRISTMAS)
+         * Safe rounded-rect helper for compatibility across all school smartboard browsers.
          */
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            if (typeof ctx.roundRect === 'function') {
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                return;
+            }
+            const radius = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + w - radius, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+            ctx.lineTo(x + w, y + h - radius);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+            ctx.lineTo(x + radius, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        /**
+         * === 1. THEMES CONFIGURATION ===
+         */
+        const THEME_STORAGE_KEY = 'euroschool_clock_theme_v2';
         const THEMES = [
             {
                 id: 'classic',
@@ -376,43 +1134,43 @@
                 swatch: '#008FD5',
                 flagTrim1: '#26328C',
                 flagTrim2: '#008FD5',
-                confetti: ['#008FD5', '#26328C', '#38BDF8', '#FFFFFF'],
+                confetti: ['#26328C', '#008FD5', '#38BDF8', '#FFFFFF'],
                 ambient: 'none',
                 tagline: '',
-                finialGlow: null
+                finialGlow: 'rgba(56, 189, 248, 0.7)'
             },
             {
                 id: 'rust',
                 label: 'Euro Rust',
                 swatch: '#EA580C',
-                flagTrim1: '#9A3412',
-                flagTrim2: '#F97316',
-                confetti: ['#EA580C', '#F59E0B', '#B45309', '#FED7AA'],
+                flagTrim1: '#7C2D12',
+                flagTrim2: '#EA580C',
+                confetti: ['#EA580C', '#FB923C', '#9A3412', '#FED7AA', '#FFFFFF'],
                 ambient: 'embers',
-                tagline: 'Warmth • Heritage • Focus',
-                finialGlow: 'rgba(251, 146, 60, 0.45)'
+                tagline: 'Forged in curiosity, built to last.',
+                finialGlow: 'rgba(251, 146, 60, 0.75)'
             },
             {
                 id: 'greenery',
                 label: 'Euro Greenery',
                 swatch: '#10B981',
-                flagTrim1: '#047857',
-                flagTrim2: '#34D399',
-                confetti: ['#10B981', '#34D399', '#A3E635', '#D1FAE5'],
+                flagTrim1: '#065F46',
+                flagTrim2: '#10B981',
+                confetti: ['#10B981', '#34D399', '#059669', '#D1FAE5', '#FFFFFF'],
                 ambient: 'leaves',
-                tagline: 'Grow • Breathe • Discover',
-                finialGlow: 'rgba(52, 211, 153, 0.4)'
+                tagline: 'Grow a little wiser every day.',
+                finialGlow: 'rgba(52, 211, 153, 0.7)'
             },
             {
                 id: 'rumi',
                 label: 'Euro Rumi',
-                swatch: '#F5C563',
-                flagTrim1: '#6D28D9',
-                flagTrim2: '#F5C563',
-                confetti: ['#F5C563', '#C084FC', '#E9D5FF', '#FDE68A'],
+                swatch: '#F59E0B',
+                flagTrim1: '#581C87',
+                flagTrim2: '#F59E0B',
+                confetti: ['#F59E0B', '#A855F7', '#FDE68A', '#7E22CE', '#FFFFFF'],
                 ambient: 'stars',
                 tagline: '“What you seek is seeking you.” — Rumi',
-                finialGlow: 'rgba(245, 197, 99, 0.55)'
+                finialGlow: 'rgba(253, 224, 71, 0.8)'
             },
             {
                 id: 'christmas',
@@ -420,108 +1178,64 @@
                 swatch: '#EF4444',
                 flagTrim1: '#DC2626',
                 flagTrim2: '#15803D',
-                confetti: ['#EF4444', '#22C55E', '#FBBF24', '#FFFFFF'],
+                confetti: ['#EF4444', '#22C55E', '#FDE047', '#FFFFFF', '#F87171'],
                 ambient: 'snow',
-                tagline: 'Season’s Greetings • Merry Christmas',
-                finialGlow: 'rgba(253, 224, 71, 0.65)'
+                tagline: '🎄 Merry Christmas & Happy Holidays! 🎅',
+                finialGlow: 'rgba(253, 224, 71, 0.9)'
+            },
+            {
+                id: 'cyber',
+                label: 'Euro Cyber',
+                swatch: '#06B6D4',
+                flagTrim1: '#06B6D4',
+                flagTrim2: '#EC4899',
+                confetti: ['#06B6D4', '#EC4899', '#67E8F9', '#A855F7', '#FFFFFF'],
+                ambient: 'pixels',
+                tagline: '⚡ Future Ready • Think Digital, Stay Smart ⚡',
+                finialGlow: 'rgba(34, 211, 238, 0.9)'
+            },
+            {
+                id: 'careness',
+                label: 'Euro Careness',
+                swatch: '#F43F5E',
+                flagTrim1: '#9F1239',
+                flagTrim2: '#F472B6',
+                confetti: ['#F43F5E', '#F472B6', '#FBCFE8', '#FB923C', '#FFFFFF'],
+                ambient: 'hearts',
+                tagline: '💗 Kindness and care make our classroom shine.',
+                finialGlow: 'rgba(244, 114, 182, 0.85)'
+            },
+            {
+                id: 'friendship',
+                label: 'Euro Friendship',
+                swatch: '#F59E0B',
+                flagTrim1: '#0D9488',
+                flagTrim2: '#F59E0B',
+                confetti: ['#F59E0B', '#2DD4BF', '#FDE68A', '#FB7185', '#FFFFFF'],
+                ambient: 'sparkles',
+                tagline: '🤝 Good friends make every school day brighter!',
+                finialGlow: 'rgba(251, 191, 36, 0.88)'
             }
         ];
 
         let activeTheme = THEMES[0];
-        let isThemesBarOpen = true; // Appears expanded right at startup
+        let isThemeBarOpen = true; // Expanded immediately at startup!
 
-        /**
-         * 1. CLOCK STATE, FULLSCREEN & TIA & TOFU MORAL STORIES DATA
-         */
-        let is24Hour = false;
-
-        // Verified T-Series Kids Hut — Tia & Tofu moral story episodes
-        const TIA_TOFU_EPISODES = [
-            {
-                id: 'lOAOKmleIpM',
-                label: 'Top 5 Moral Stories',
-                title: 'Top 5 Moral Stories for Kids | Tia & Tofu',
-                duration: '25:28'
-            },
-            {
-                id: 'dv75_hYt-vo',
-                label: 'Best 5 Fables',
-                title: 'Best 5 Fables to Inspire and Entertain Kids | Tia & Tofu',
-                duration: '45:38'
-            },
-            {
-                id: 'KvtmX1cVLp4',
-                label: 'Learning Stories',
-                title: 'Best 5 Moral Stories For Kids | Learning Stories | Tia & Tofu',
-                duration: '27:11'
-            },
-            {
-                id: 'UujIDscPniQ',
-                label: 'Three Little Pigs',
-                title: 'Full Story Of Three Little Pigs | Tia and Tofu Storytelling',
-                duration: '28:05'
-            },
-            {
-                id: 'oBK3JAEcq3E',
-                label: 'Life Lessons',
-                title: 'Learning Lesson For Kids | English Stories | Tia & Tofu',
-                duration: '13:38'
-            }
-        ];
-        let currentEpisodeIndex = 0;
-
-        /**
-         * 2. FLAG CANVAS & OFFSCREEN OFFICIAL EUROSCHOOL LOGO TEXTURE
-         * Declared upfront before any function calls drawOfficialEuroSchoolFlag()
-         */
-        const flagCanvas = document.getElementById('flag-canvas');
-        const flagCtx = flagCanvas.getContext('2d');
-
-        // Offscreen texture holds the crisp static official EuroSchool logo banner
-        const FLAG_W = 320;
-        const FLAG_H = 200;
-        const INDIGO = '#26328C';
-        const CYAN = '#008FD5';
-
-        const offscreenCanvas = document.createElement('canvas');
-        offscreenCanvas.width = FLAG_W;
-        offscreenCanvas.height = FLAG_H;
-        const octx = offscreenCanvas.getContext('2d');
-
-        // Cloth physics wave animation parameters
-        let wavePhase = 0;
-        let windBoost = 0;
-
-        /**
-         * Renders theme selector tabs inside the top-left Themes nav bar.
-         */
-        function renderThemeTabs() {
-            const listEl = document.getElementById('themes-tab-list');
-            if (!listEl) return;
-
-            listEl.innerHTML = THEMES.map((theme) => {
-                const isActive = theme.id === activeTheme.id;
-                const styleAttr = isActive
-                    ? `background-color: var(--accent); color: var(--ampm-text); box-shadow: 0 4px 14px var(--accent-glow); border-color: rgba(255,255,255,0.45);`
-                    : '';
-                const cls = isActive
-                    ? 'font-extrabold'
-                    : 'bg-white/[0.06] hover:bg-white/15 text-white/85 border-white/10 font-semibold';
+        function renderThemeButtons() {
+            const bar = document.getElementById('themes-bar');
+            if (!bar) return;
+            bar.innerHTML = THEMES.map((t) => {
+                const isActive = t.id === activeTheme.id;
                 return `
-                    <button
-                        onclick="applyTheme('${theme.id}')"
-                        style="${styleAttr}"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs tracking-wide transition-all cursor-pointer ${cls}">
-                        <span class="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0" style="background-color: ${theme.swatch};"></span>
-                        <span>${theme.label}</span>
+                    <button onclick="applyTheme('${t.id}')"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold tracking-wide transition-all cursor-pointer border ${isActive ? 'bg-white text-slate-900 border-white shadow-md scale-[1.03]' : 'bg-white/5 hover:bg-white/15 text-white/85 border-white/10'}">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15" style="background: ${t.swatch};"></span>
+                        <span>${t.label}</span>
                     </button>
                 `;
             }).join('');
         }
 
-        /**
-         * Applies a chosen theme globally, persists it, redraws the flag trims, and seeds ambient particles.
-         */
         function applyTheme(themeId) {
             const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
             activeTheme = found;
@@ -537,164 +1251,145 @@
                 }
             }
 
-            try {
-                localStorage.setItem('euroschool_theme', found.id);
-            } catch (err) {
-                // Ignore storage errors inside restricted browser contexts
-            }
-
-            renderThemeTabs();
+            try { localStorage.setItem(THEME_STORAGE_KEY, found.id); } catch (e) {}
+            renderThemeButtons();
+            resizeFlagCanvas();
             drawOfficialEuroSchoolFlag();
             seedAmbientParticles();
         }
 
-        /**
-         * Expands or collapses the Themes tab buttons.
-         */
-        function toggleThemesBar() {
-            isThemesBarOpen = !isThemesBarOpen;
-            const listEl = document.getElementById('themes-tab-list');
-            const chevron = document.getElementById('themes-chevron');
-            if (listEl) listEl.classList.toggle('hidden', !isThemesBarOpen);
-            if (chevron) chevron.classList.toggle('rotate-180', isThemesBarOpen);
-        }
-
-        /**
-         * Restores the previously saved theme or defaults to Classic EuroSchool.
-         */
         function initTheme() {
-            let savedId = 'classic';
-            try {
-                savedId = localStorage.getItem('euroschool_theme') || 'classic';
-            } catch (err) {
-                savedId = 'classic';
+            let saved = 'classic';
+            try { saved = localStorage.getItem(THEME_STORAGE_KEY) || 'classic'; } catch (e) {}
+            applyTheme(saved);
+        }
+
+        function toggleThemesPanel() {
+            const bar = document.getElementById('themes-bar');
+            const chevron = document.getElementById('themes-chevron');
+            isThemeBarOpen = !isThemeBarOpen;
+            if (isThemeBarOpen) {
+                bar.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                bar.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
             }
-            applyTheme(savedId);
         }
 
         /**
-         * Reads live system time and updates the smartboard clock digits and date pill.
+         * === 2. REAL-TIME SYSTEM CLOCK & UTILITIES ===
          */
+        let is24Hour = false;
+
         function updateClock() {
             const now = new Date();
             let hours = now.getHours();
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
-            const ampmEl = document.getElementById('clock-ampm');
+            const ampmEl = document.getElementById('ampm');
 
             if (is24Hour) {
                 hours = String(hours).padStart(2, '0');
                 ampmEl.classList.add('hidden');
             } else {
                 const suffix = hours >= 12 ? 'PM' : 'AM';
-                hours = hours % 12 || 12;
-                hours = String(hours).padStart(2, '0');
+                hours = String(hours % 12 || 12).padStart(2, '0');
                 ampmEl.textContent = suffix;
                 ampmEl.classList.remove('hidden');
             }
 
-            document.getElementById('clock-hours').textContent = hours;
-            document.getElementById('clock-minutes').textContent = minutes;
-            document.getElementById('clock-seconds').textContent = seconds;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
 
-            const dayName = now.toLocaleDateString('en-IN', { weekday: 'long' });
-            const dateText = now.toLocaleDateString('en-IN', {
+            document.getElementById('day-name').textContent = now.toLocaleDateString('en-IN', { weekday: 'long' });
+            document.getElementById('date-text').textContent = now.toLocaleDateString('en-IN', {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric'
             });
-
-            document.getElementById('day-name').textContent = dayName;
-            document.getElementById('date-text').textContent = dateText;
         }
 
-        /**
-         * Switches clock between 12-hour and 24-hour display formats.
-         */
         function toggleFormat() {
             is24Hour = !is24Hour;
             document.getElementById('btn-format').textContent = is24Hour ? '24H' : '12H';
             updateClock();
         }
 
-        /**
-         * Toggles browser fullscreen mode safely with icon sync.
-         */
         function toggleFullScreen() {
+            const expandIcon = document.getElementById('fs-icon-expand');
+            const compressIcon = document.getElementById('fs-icon-compress');
             try {
                 if (!document.fullscreenElement) {
-                    document.documentElement.requestFullscreen().catch(() => {});
+                    document.documentElement.requestFullscreen();
+                    expandIcon.classList.add('hidden');
+                    compressIcon.classList.remove('hidden');
                 } else {
-                    document.exitFullscreen().catch(() => {});
+                    document.exitFullscreen();
+                    expandIcon.classList.remove('hidden');
+                    compressIcon.classList.add('hidden');
                 }
             } catch (err) {
-                console.warn('Fullscreen unavailable in this view:', err);
+                console.warn('Fullscreen unavailable:', err);
             }
         }
 
         document.addEventListener('fullscreenchange', () => {
-            const isFs = Boolean(document.fullscreenElement);
-            document.getElementById('icon-fs-enter').classList.toggle('hidden', isFs);
-            document.getElementById('icon-fs-exit').classList.toggle('hidden', !isFs);
+            const expandIcon = document.getElementById('fs-icon-expand');
+            const compressIcon = document.getElementById('fs-icon-compress');
+            if (document.fullscreenElement) {
+                expandIcon.classList.add('hidden');
+                compressIcon.classList.remove('hidden');
+            } else {
+                expandIcon.classList.remove('hidden');
+                compressIcon.classList.add('hidden');
+            }
         });
 
         /**
-         * Renders the interactive episode switcher inside the Tia & Tofu Stories modal.
+         * === 3. TIA & TOFU MORAL STORIES MODAL (ACTUAL T-SERIES KIDS HUT EPISODES) ===
          */
-        function renderEpisodeButtons() {
-            const bar = document.getElementById('story-episode-bar');
-            if (!bar) return;
+        const STORY_EPISODES = [
+            { id: 'lOAOKmleIpM', label: 'Top 5 Moral Stories', title: 'Top 5 Moral Stories for Kids | Tia & Tofu | T-Series Kids Hut' },
+            { id: 'dv75_hYt-vo', label: 'Best 5 Fables', title: 'Best 5 Fables to Inspire and Entertain Kids | Tia & Tofu' },
+            { id: 'KvtmX1cVLp4', label: 'Bedtime Stories', title: 'Best 5 Moral Stories For Kids | Tia & Tofu Storytelling' },
+            { id: 'UujIDscPniQ', label: 'Three Little Pigs', title: 'Full Story Of Three Little Pigs | Tia and Tofu Storytelling' },
+            { id: 'oBK3JAEcq3E', label: 'Learning Lessons', title: 'Learning Lesson For Kids | English Stories | Tia & Tofu' }
+        ];
+        let currentEpisodeIndex = 0;
 
-            bar.innerHTML = TIA_TOFU_EPISODES.map((ep, idx) => {
+        function renderEpisodeButtons() {
+            const bar = document.getElementById('episode-bar');
+            if (!bar) return;
+            bar.innerHTML = STORY_EPISODES.map((ep, idx) => {
                 const isActive = idx === currentEpisodeIndex;
-                const activeClasses = isActive
-                    ? 'theme-ampm border-white/40'
-                    : 'bg-white/[0.06] hover:bg-white/15 text-white/80 border-white/10';
                 return `
-                    <button
-                        onclick="selectStoryEpisode(${idx})"
-                        class="shrink-0 px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer ${activeClasses}">
-                        ${idx + 1}. ${ep.label}
+                    <button onclick="selectStoryEpisode(${idx})"
+                        class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition-all cursor-pointer border ${isActive ? 'theme-accent-bg border-white/40 text-white shadow-md' : 'bg-white/5 hover:bg-white/15 border-white/10 text-white/75'}">
+                        ${ep.label}
                     </button>
                 `;
             }).join('');
         }
 
-        /**
-         * Loads the selected Tia & Tofu episode into the embedded YouTube player.
-         */
         function selectStoryEpisode(index) {
-            const safeIdx = Math.max(0, Math.min(index, TIA_TOFU_EPISODES.length - 1));
-            currentEpisodeIndex = safeIdx;
-            const ep = TIA_TOFU_EPISODES[safeIdx];
-
-            document.getElementById('story-modal-title').textContent = ep.title;
-            document.getElementById('story-modal-subtitle').textContent =
-                `T-Series Kids Hut • Duration: ${ep.duration} • EuroSchool Story Time`;
-
-            const iframe = document.getElementById('stories-iframe');
-            iframe.src = `https://www.youtube-nocookie.com/embed/${ep.id}?autoplay=1&rel=0`;
-
+            currentEpisodeIndex = index;
+            const ep = STORY_EPISODES[index];
+            document.getElementById('stories-iframe').src = `https://www.youtube-nocookie.com/embed/${ep.id}?autoplay=1&rel=0`;
+            document.getElementById('story-subtitle').textContent = ep.title;
+            document.getElementById('story-direct-link').href = `https://www.youtube.com/watch?v=${ep.id}`;
             renderEpisodeButtons();
         }
 
-        /**
-         * Opens the Tia & Tofu Stories modal and quiets flag audio so sound doesn't clash.
-         */
         function openStoriesModal(event) {
-            stopLehraDo();
             const modal = document.getElementById('stories-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             selectStoryEpisode(currentEpisodeIndex);
-
-            // Celebratory wind gust and petal burst (silent while story loads)
-            triggerWindGust(event ? event.clientX : undefined, event ? event.clientY : undefined, false);
+            triggerWindGust(event ? event.clientX : undefined, event ? event.clientY : undefined);
         }
 
-        /**
-         * Closes the Stories modal and stops video playback immediately.
-         */
         function closeStoriesModal() {
             const modal = document.getElementById('stories-modal');
             modal.classList.add('hidden');
@@ -703,632 +1398,991 @@
         }
 
         /**
-         * Draws the crisp official EuroSchool 12-petal geometric rosette logo,
-         * "EuroSchool" wordmark, and "Discover Yourself" tagline onto the offscreen flag texture.
+         * === 4. ANIMATED WAVING OFFICIAL EUROSCHOOL FLAG ===
+         */
+        const flagCanvas = document.getElementById('flag-canvas');
+        const flagCtx = flagCanvas.getContext('2d');
+
+        const FLAG_W = 420;
+        const FLAG_H = 264;
+        const offscreenCanvas = document.createElement('canvas');
+        offscreenCanvas.width = FLAG_W;
+        offscreenCanvas.height = FLAG_H;
+        const octx = offscreenCanvas.getContext('2d');
+
+        const INDIGO = '#26328C';
+        const CYAN = '#008FD5';
+
+        /**
+         * Draws the crisp official EuroSchool flag texture onto offscreen canvas:
+         * 12-petal alternating indigo & cyan geometric rosette + wordmark + tagline
+         * + optional holly berries during Euro Christmas theme!
          */
         function drawOfficialEuroSchoolFlag() {
             if (!octx) return;
 
-            // Pure crisp white banner background
-            octx.fillStyle = '#FFFFFF';
+            const bg = octx.createLinearGradient(0, 0, FLAG_W, FLAG_H);
+            bg.addColorStop(0, '#FFFFFF');
+            bg.addColorStop(0.6, '#F8FAFC');
+            bg.addColorStop(1, '#EEF2F7');
+            octx.fillStyle = bg;
             octx.fillRect(0, 0, FLAG_W, FLAG_H);
 
-            // Dual-tone bottom accent ribbon trim synced to active theme
+            // Top thin subtle border + theme-matched dual bottom ribbon trims
             octx.fillStyle = activeTheme.flagTrim1;
-            octx.fillRect(0, FLAG_H - 7, FLAG_W, 4);
+            octx.fillRect(0, 0, FLAG_W, 4);
+            octx.fillRect(0, FLAG_H - 12, FLAG_W, 12);
             octx.fillStyle = activeTheme.flagTrim2;
-            octx.fillRect(0, FLAG_H - 3, FLAG_W, 3);
+            octx.fillRect(0, FLAG_H - 20, FLAG_W, 8);
 
-            // Subtle top hairline border for clean separation against dark themes
-            octx.fillStyle = 'rgba(38, 50, 140, 0.08)';
-            octx.fillRect(0, 0, FLAG_W, 2);
+            // Subtle hoist stitching accent on left
+            octx.fillStyle = '#E2E8F0';
+            octx.fillRect(0, 0, 12, FLAG_H);
+            octx.fillStyle = 'rgba(0,0,0,0.08)';
+            octx.fillRect(11, 0, 1, FLAG_H);
 
-            const centerX = FLAG_W / 2;
-            const rosetteY = 64;
+            // Official 12-Petal Geometric Pinwheel Rosette
+            const cx = FLAG_W * 0.525;
+            const cy = 96;
+            const totalPetals = 12;
 
-            // 1. Official 12-Petal Alternating Indigo & Cyan Woven Geometric Rosette
-            octx.save();
-            octx.translate(centerX, rosetteY);
-
-            const petalCount = 12;
-            for (let i = 0; i < petalCount; i++) {
-                const isIndigo = i % 2 === 0;
-                const angle = ((i * 30) - 15) * (Math.PI / 180);
-                // Mirror slant on alternating colors so adjacent petals pair into the woven pinwheel star
-                const dir = isIndigo ? 1 : -1;
-
+            for (let i = 0; i < totalPetals; i++) {
+                const angle = (i * 2 * Math.PI) / totalPetals - Math.PI / 2;
                 octx.save();
+                octx.translate(cx, cy);
                 octx.rotate(angle);
+                octx.fillStyle = (i % 2 === 0) ? INDIGO : CYAN;
                 octx.beginPath();
-                octx.moveTo(0, -48);                // Sharp outer tip
-                octx.lineTo(8.2 * dir, -32.5);      // Outer shoulder
-                octx.lineTo(2.0 * dir, -16.5);      // Inner star-ring tip
-                octx.lineTo(-6.2 * dir, -32.0);     // Opposite shoulder (parallel sides)
+                octx.moveTo(0, -18);
+                octx.lineTo(14, -34);
+                octx.lineTo(12, -62);
+                octx.lineTo(-2, -48);
                 octx.closePath();
-
-                octx.fillStyle = isIndigo ? INDIGO : CYAN;
                 octx.fill();
-
-                // Crisp white negative-space border separating interlocking petals
-                octx.strokeStyle = '#FFFFFF';
-                octx.lineWidth = 1.6;
-                octx.stroke();
                 octx.restore();
             }
 
-            // Crisp white star center mask ensuring open central star geometry
-            octx.beginPath();
-            octx.arc(0, 0, 14.5, 0, Math.PI * 2);
+            // Inner white star clearing
+            octx.save();
+            octx.translate(cx, cy);
             octx.fillStyle = '#FFFFFF';
+            octx.beginPath();
+            octx.arc(0, 0, 16, 0, Math.PI * 2);
             octx.fill();
-
             octx.restore();
 
-            // 2. Bold "EuroSchool" Wordmark in Royal Indigo (#26328C)
+            // Bold "EuroSchool" Wordmark
             octx.textAlign = 'center';
             octx.textBaseline = 'middle';
             octx.fillStyle = INDIGO;
-            octx.font = '800 36px "Plus Jakarta Sans", sans-serif';
-            octx.fillText('EuroSchool', centerX, 142);
+            octx.font = '800 44px Inter, sans-serif';
+            octx.fillText('EuroSchool', cx, 184);
 
-            // 3. Crisp "Discover Yourself" Tagline in Royal Indigo (#26328C)
-            octx.fillStyle = INDIGO;
-            octx.font = '700 13.5px "Plus Jakarta Sans", sans-serif';
-            octx.fillText('Discover Yourself', centerX, 172);
+            // "Discover Yourself" Tagline
+            octx.font = '700 17px Inter, sans-serif';
+            octx.fillText('Discover Yourself', cx, 217);
+
+            // Festive holly leaves & berries pinned on flag corner during Christmas!
+            if (activeTheme.id === 'christmas') {
+                octx.save();
+                octx.translate(FLAG_W - 44, 34);
+                octx.fillStyle = '#15803D';
+                // Left leaf
+                octx.save();
+                octx.rotate(-0.45);
+                octx.beginPath();
+                octx.ellipse(-11, 0, 13, 6, 0, 0, Math.PI * 2);
+                octx.fill();
+                octx.restore();
+                // Right leaf
+                octx.save();
+                octx.rotate(0.45);
+                octx.beginPath();
+                octx.ellipse(11, 0, 13, 6, 0, 0, Math.PI * 2);
+                octx.fill();
+                octx.restore();
+                // Three red berries
+                octx.fillStyle = '#DC2626';
+                octx.beginPath(); octx.arc(0, -3, 4.5, 0, Math.PI * 2); octx.fill();
+                octx.beginPath(); octx.arc(-4.5, 3, 4.5, 0, Math.PI * 2); octx.fill();
+                octx.beginPath(); octx.arc(4.5, 3, 4.5, 0, Math.PI * 2); octx.fill();
+                octx.restore();
+            }
         }
 
-        /**
-         * Resizes the visible flag canvas sharply to match devicePixelRatio & CSS dimensions.
-         */
-        let flagDrawW = 420;
-        let flagDrawH = 266;
+        let waveTime = 0;
+        let windBoost = 0;
 
         function resizeFlagCanvas() {
             const rect = flagCanvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            flagDrawW = Math.max(240, rect.width || 420);
-            flagDrawH = Math.max(152, rect.height || 266);
-            flagCanvas.width = Math.round(flagDrawW * dpr);
-            flagCanvas.height = Math.round(flagDrawH * dpr);
+            flagCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            flagCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
             flagCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        window.addEventListener('resize', resizeFlagCanvas);
-
-        /**
-         * Renders the waving flag frame-by-frame using slice-by-slice traveling sine waves,
-         * dynamic fabric crease shading, metallic flagpole, and gold finial orb.
-         */
         function renderWavingFlag() {
-            flagCtx.clearRect(0, 0, flagDrawW, flagDrawH);
+            const rect = flagCanvas.getBoundingClientRect();
+            const cw = rect.width;
+            const ch = rect.height;
 
-            // Smoothly decay interactive wind gust back to a gentle classroom breeze
-            windBoost *= 0.985;
-            if (windBoost < 0.005) windBoost = 0;
-
-            wavePhase += 0.068 + windBoost * 0.045;
-
-            const scale = flagDrawW / 420;
-            const poleX = 30 * scale;
-            const poleTopY = 22 * scale;
-            const poleBottomY = flagDrawH - 10 * scale;
-            const hoistTopY = 30 * scale;
-            const hoistWidth = Math.min(FLAG_W * 1.04 * scale, flagDrawW - poleX - 24 * scale);
-            const hoistHeight = hoistWidth * (FLAG_H / FLAG_W);
-
-            // 1. Metallic Brushed Flagpole
-            const poleWidth = 7 * scale;
-            const poleGrad = flagCtx.createLinearGradient(poleX - poleWidth / 2, 0, poleX + poleWidth / 2, 0);
-            poleGrad.addColorStop(0, '#64748B');
-            poleGrad.addColorStop(0.35, '#F1F5F9');
-            poleGrad.addColorStop(0.65, '#CBD5E1');
-            poleGrad.addColorStop(1, '#334155');
-            flagCtx.fillStyle = poleGrad;
-            flagCtx.beginPath();
-            flagCtx.roundRect(poleX - poleWidth / 2, poleTopY, poleWidth, poleBottomY - poleTopY, 4 * scale);
-            flagCtx.fill();
-
-            // Subtle pole base mount shadow
-            flagCtx.fillStyle = 'rgba(0, 0, 0, 0.32)';
-            flagCtx.beginPath();
-            flagCtx.ellipse(poleX, poleBottomY + 2 * scale, 18 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
-            flagCtx.fill();
-
-            // 2. Slice-by-Slice Cloth Ripple Wave
-            const slices = 120;
-            const srcSliceW = FLAG_W / slices;
-            const dstSliceW = hoistWidth / slices;
-            const ampBase = (5.5 + windBoost * 6.5) * scale;
-
-            for (let i = 0; i < slices; i++) {
-                const progress = i / slices; // 0 at pole hoist, 1 at flying edge
-                // Envelope pins the left edge solidly to the flagpole
-                const envelope = Math.pow(progress, 1.18);
-                const primaryWave = Math.sin(progress * Math.PI * 2.35 - wavePhase);
-                const secondaryWave = Math.cos(progress * Math.PI * 4.4 - wavePhase * 1.45) * 0.24;
-                const yOffset = (primaryWave + secondaryWave) * ampBase * envelope;
-
-                // Derivative approximation for realistic lighting/fold crease shading
-                const slope = Math.cos(progress * Math.PI * 2.35 - wavePhase) * envelope;
-
-                const sx = i * srcSliceW;
-                const dx = poleX + poleWidth * 0.45 + i * dstSliceW;
-                const dy = hoistTopY + yOffset;
-
-                flagCtx.drawImage(
-                    offscreenCanvas,
-                    sx, 0, srcSliceW + 0.5, FLAG_H,
-                    dx, dy, dstSliceW + 0.75, hoistHeight
-                );
-
-                // Soft fabric highlight on crest / gentle shadow inside trough
-                if (slope > 0) {
-                    flagCtx.fillStyle = `rgba(255, 255, 255, ${slope * 0.14})`;
-                    flagCtx.fillRect(dx, dy, dstSliceW + 0.75, hoistHeight);
-                } else {
-                    flagCtx.fillStyle = `rgba(15, 23, 42, ${Math.abs(slope) * 0.19})`;
-                    flagCtx.fillRect(dx, dy, dstSliceW + 0.75, hoistHeight);
-                }
+            if (cw === 0 || ch === 0) {
+                requestAnimationFrame(renderWavingFlag);
+                return;
             }
 
-            // 3. Subtle Hoist Sleeve Shadow where cloth wraps onto pole
-            const sleeveGrad = flagCtx.createLinearGradient(poleX + 2 * scale, 0, poleX + 16 * scale, 0);
-            sleeveGrad.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
-            sleeveGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
-            flagCtx.fillStyle = sleeveGrad;
-            flagCtx.fillRect(poleX + 2 * scale, hoistTopY, 14 * scale, hoistHeight);
+            flagCtx.clearRect(0, 0, cw, ch);
 
-            // 4. Gold Finial Orb (with subtle themed aura on Rust/Greenery/Rumi/Christmas)
-            if (activeTheme.finialGlow) {
-                const haloGrad = flagCtx.createRadialGradient(
-                    poleX, poleTopY - 1 * scale, 2 * scale,
-                    poleX, poleTopY - 1 * scale, 22 * scale
-                );
-                haloGrad.addColorStop(0, activeTheme.finialGlow);
-                haloGrad.addColorStop(1, 'rgba(0,0,0,0)');
-                flagCtx.fillStyle = haloGrad;
-                flagCtx.beginPath();
-                flagCtx.arc(poleX, poleTopY - 1 * scale, 22 * scale, 0, Math.PI * 2);
+            const scale = cw / 420;
+            const poleX = 32 * scale;
+            const poleTopY = 26 * scale;
+            const poleBottomY = ch - 6 * scale;
+            const drawW = cw - poleX - 24 * scale;
+            const drawH = drawW * (FLAG_H / FLAG_W);
+            const flagStartY = poleTopY + 14 * scale;
+
+            // Breeze physics
+            waveTime += 0.052 + windBoost * 0.042;
+            windBoost *= 0.968;
+            if (windBoost < 0.01) windBoost = 0;
+
+            const ampBase = (7.2 + windBoost * 7.5) * scale;
+            const slices = 74;
+            const srcSliceW = FLAG_W / slices;
+            const dstSliceW = drawW / slices;
+
+            // 1. Flagpole (turns festive candy-cane striped in Euro Christmas!)
+            const poleWidth = 7 * scale;
+            if (activeTheme.id === 'christmas') {
+                flagCtx.save();
+                drawRoundedRect(flagCtx, poleX - poleWidth / 2, poleTopY, poleWidth, poleBottomY - poleTopY, 3 * scale);
+                flagCtx.clip();
+                flagCtx.fillStyle = '#FFFFFF';
+                flagCtx.fillRect(poleX - poleWidth, poleTopY, poleWidth * 2, poleBottomY - poleTopY);
+                flagCtx.fillStyle = '#DC2626';
+                for (let sy = poleTopY - 10; sy < poleBottomY + 20; sy += 16 * scale) {
+                    flagCtx.beginPath();
+                    flagCtx.moveTo(poleX - poleWidth, sy);
+                    flagCtx.lineTo(poleX + poleWidth, sy - 8 * scale);
+                    flagCtx.lineTo(poleX + poleWidth, sy - 1 * scale);
+                    flagCtx.lineTo(poleX - poleWidth, sy + 7 * scale);
+                    flagCtx.closePath();
+                    flagCtx.fill();
+                }
+                flagCtx.restore();
+            } else {
+                const poleGrad = flagCtx.createLinearGradient(poleX - poleWidth / 2, 0, poleX + poleWidth / 2, 0);
+                poleGrad.addColorStop(0, '#475569');
+                poleGrad.addColorStop(0.45, '#E2E8F0');
+                poleGrad.addColorStop(0.75, '#94A3B8');
+                poleGrad.addColorStop(1, '#334155');
+                flagCtx.fillStyle = poleGrad;
+                drawRoundedRect(flagCtx, poleX - poleWidth / 2, poleTopY, poleWidth, poleBottomY - poleTopY, 3 * scale);
                 flagCtx.fill();
             }
 
-            const finialR = 8 * scale;
-            const finialGrad = flagCtx.createRadialGradient(
-                poleX - 2.2 * scale, poleTopY - 3 * scale, 1 * scale,
-                poleX, poleTopY - 1 * scale, finialR
-            );
-            finialGrad.addColorStop(0, '#FEF08A');
-            finialGrad.addColorStop(0.55, '#EAB308');
-            finialGrad.addColorStop(1, '#854D0E');
-            flagCtx.fillStyle = finialGrad;
-            flagCtx.beginPath();
-            flagCtx.arc(poleX, poleTopY - 1 * scale, finialR, 0, Math.PI * 2);
-            flagCtx.fill();
+            // 2. Waving Cloth Slices with Dynamic Fold Shading
+            for (let i = 0; i < slices; i++) {
+                const norm = i / slices;
+                const envelope = Math.pow(norm, 1.18);
+                const wave =
+                    Math.sin(norm * Math.PI * 2.5 - waveTime) * ampBase * envelope +
+                    Math.sin(norm * Math.PI * 5.0 - waveTime * 1.45) * (ampBase * 0.16) * envelope;
+
+                const slope =
+                    Math.cos(norm * Math.PI * 2.5 - waveTime) * envelope +
+                    Math.cos(norm * Math.PI * 5.0 - waveTime * 1.45) * 0.18 * envelope;
+
+                const dx = poleX + 2 * scale + i * dstSliceW;
+                const dy = flagStartY + wave;
+
+                flagCtx.drawImage(offscreenCanvas, i * srcSliceW, 0, srcSliceW + 0.6, FLAG_H, dx, dy, dstSliceW + 0.85, drawH);
+
+                if (slope > 0) {
+                    flagCtx.fillStyle = `rgba(255, 255, 255, ${Math.min(slope * 0.14, 0.2)})`;
+                    flagCtx.fillRect(dx, dy, dstSliceW + 0.85, drawH);
+                } else {
+                    flagCtx.fillStyle = `rgba(15, 23, 42, ${Math.min(-slope * 0.17, 0.26)})`;
+                    flagCtx.fillRect(dx, dy, dstSliceW + 0.85, drawH);
+                }
+            }
+
+            // 3. Hoist Brass Grommets
+            [flagStartY + 12 * scale, flagStartY + drawH - 12 * scale].forEach((gy) => {
+                flagCtx.fillStyle = '#E2E8F0';
+                flagCtx.strokeStyle = '#475569';
+                flagCtx.lineWidth = 1.2 * scale;
+                flagCtx.beginPath();
+                flagCtx.arc(poleX + 2 * scale, gy, 3.5 * scale, 0, Math.PI * 2);
+                flagCtx.fill();
+                flagCtx.stroke();
+            });
+
+            // 4. Finial Ball OR Santa Hat on Christmas Theme
+            if (activeTheme.id === 'christmas') {
+                flagCtx.save();
+                flagCtx.translate(poleX, poleTopY - 2 * scale);
+                flagCtx.fillStyle = '#DC2626';
+                flagCtx.beginPath();
+                flagCtx.moveTo(-11 * scale, 3 * scale);
+                flagCtx.quadraticCurveTo(-2 * scale, -26 * scale, 18 * scale, -11 * scale);
+                flagCtx.lineTo(11 * scale, 3 * scale);
+                flagCtx.closePath();
+                flagCtx.fill();
+                // Fluffy white trim
+                flagCtx.fillStyle = '#FFFFFF';
+                drawRoundedRect(flagCtx, -13 * scale, -1 * scale, 26 * scale, 6 * scale, 3 * scale);
+                flagCtx.fill();
+                // Bobbing pom-pom
+                const pomBob = Math.sin(waveTime * 0.8) * 1.5 * scale;
+                flagCtx.beginPath();
+                flagCtx.arc(18 * scale, -11 * scale + pomBob, 4.5 * scale, 0, Math.PI * 2);
+                flagCtx.fill();
+                flagCtx.restore();
+            } else {
+                const finialR = 8 * scale;
+                const finialGrad = flagCtx.createRadialGradient(
+                    poleX - 2.5 * scale, poleTopY - 3 * scale, 1 * scale,
+                    poleX, poleTopY, finialR
+                );
+                finialGrad.addColorStop(0, '#FEF08A');
+                finialGrad.addColorStop(0.55, '#F59E0B');
+                finialGrad.addColorStop(1, '#92400E');
+                flagCtx.fillStyle = finialGrad;
+                flagCtx.beginPath();
+                flagCtx.arc(poleX, poleTopY - 1 * scale, finialR, 0, Math.PI * 2);
+                flagCtx.fill();
+            }
 
             requestAnimationFrame(renderWavingFlag);
         }
 
         /**
-         * 3. SYNTHESIZED "LEHRA DO" ANTHEM FANFARE (OFFLINE WEB AUDIO API)
-         * Plays an uplifting brass-and-strings flag-hoisting fanfare inspired by
-         * the classic soaring spirit of "Lehra Do" when the flag is clicked.
-         */
-        let audioCtx = null;
-        let activeAudioNodes = [];
-        let lehraTimeoutId = null;
-        let isSoundEnabled = true;
-
-        function ensureAudioContext() {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return null;
-            if (!audioCtx) {
-                audioCtx = new AudioContextClass();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-            return audioCtx;
-        }
-
-        function stopLehraDo() {
-            if (lehraTimeoutId) {
-                clearTimeout(lehraTimeoutId);
-                lehraTimeoutId = null;
-            }
-            activeAudioNodes.forEach((node) => {
-                try {
-                    if (typeof node.stop === 'function') node.stop();
-                    if (typeof node.disconnect === 'function') node.disconnect();
-                } catch (err) {
-                    // Node may already have stopped cleanly
-                }
-            });
-            activeAudioNodes = [];
-
-            const hintEl = document.getElementById('flag-hint');
-            if (hintEl) {
-                hintEl.textContent = 'Click flag or press Space for breeze & Lehra Do';
-                hintEl.classList.remove('playing-pulse');
-            }
-        }
-
-        function toggleSound() {
-            isSoundEnabled = !isSoundEnabled;
-            document.getElementById('icon-sound-on').classList.toggle('hidden', !isSoundEnabled);
-            document.getElementById('icon-sound-off').classList.toggle('hidden', isSoundEnabled);
-            if (!isSoundEnabled) {
-                stopLehraDo();
-            }
-        }
-
-        function playLehraDo() {
-            if (!isSoundEnabled) return;
-
-            try {
-                const ctx = ensureAudioContext();
-                if (!ctx) return;
-
-                // Restart cleanly if user taps the flag again mid-fanfare
-                stopLehraDo();
-
-                const now = ctx.currentTime + 0.04;
-
-                // Master bus with gentle hall-echo delay for smartboard speakers
-                const masterGain = ctx.createGain();
-                masterGain.gain.setValueAtTime(0.36, now);
-
-                const delay = ctx.createDelay(0.5);
-                delay.delayTime.setValueAtTime(0.22, now);
-                const delayFeedback = ctx.createGain();
-                delayFeedback.gain.setValueAtTime(0.24, now);
-                const delayFilter = ctx.createBiquadFilter();
-                delayFilter.type = 'lowpass';
-                delayFilter.frequency.setValueAtTime(1600, now);
-
-                masterGain.connect(ctx.destination);
-                masterGain.connect(delay);
-                delay.connect(delayFilter);
-                delayFilter.connect(delayFeedback);
-                delayFeedback.connect(delay);
-                delayFilter.connect(ctx.destination);
-                activeAudioNodes.push(masterGain, delay, delayFeedback, delayFilter);
-
-                // Helper: warm French-horn / anthem lead note
-                const playBrassNote = (freq, start, dur, vol = 0.28) => {
-                    const osc1 = ctx.createOscillator();
-                    const osc2 = ctx.createOscillator();
-                    const filter = ctx.createBiquadFilter();
-                    const env = ctx.createGain();
-                    const lfo = ctx.createOscillator();
-                    const lfoGain = ctx.createGain();
-
-                    osc1.type = 'sawtooth';
-                    osc2.type = 'triangle';
-                    osc1.frequency.setValueAtTime(freq, start);
-                    osc2.frequency.setValueAtTime(freq * 1.003, start);
-
-                    // Expressive subtle vibrato
-                    lfo.frequency.setValueAtTime(5.4, start);
-                    lfoGain.gain.setValueAtTime(2.6, start);
-                    lfo.connect(lfoGain);
-                    lfoGain.connect(osc1.frequency);
-
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(750, start);
-                    filter.frequency.exponentialRampToValueAtTime(2500, start + Math.min(0.12, dur * 0.35));
-                    filter.frequency.exponentialRampToValueAtTime(1350, start + dur);
-
-                    env.gain.setValueAtTime(0.0001, start);
-                    env.gain.linearRampToValueAtTime(vol, start + 0.055);
-                    env.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * 0.72), start + dur * 0.7);
-                    env.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.14);
-
-                    osc1.connect(filter);
-                    osc2.connect(filter);
-                    filter.connect(env);
-                    env.connect(masterGain);
-
-                    osc1.start(start);
-                    osc2.start(start);
-                    lfo.start(start);
-                    const endAt = start + dur + 0.18;
-                    osc1.stop(endAt);
-                    osc2.stop(endAt);
-                    lfo.stop(endAt);
-                    activeAudioNodes.push(osc1, osc2, lfo);
-                };
-
-                // Helper: lush warm string pad chord
-                const playChordPad = (freqs, start, dur, vol = 0.085) => {
-                    freqs.forEach((freq) => {
-                        const osc = ctx.createOscillator();
-                        const filter = ctx.createBiquadFilter();
-                        const env = ctx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, start);
-                        filter.type = 'lowpass';
-                        filter.frequency.setValueAtTime(950, start);
-
-                        env.gain.setValueAtTime(0.0001, start);
-                        env.gain.linearRampToValueAtTime(vol, start + 0.16);
-                        env.gain.setValueAtTime(vol * 0.85, start + Math.max(0.2, dur - 0.18));
-                        env.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.25);
-
-                        osc.connect(filter);
-                        filter.connect(env);
-                        env.connect(masterGain);
-                        osc.start(start);
-                        osc.stop(start + dur + 0.28);
-                        activeAudioNodes.push(osc);
-                    });
-                };
-
-                // Helper: ceremonial timpani bass drum thump
-                const playTimpani = (start, vol = 0.34) => {
-                    const osc = ctx.createOscillator();
-                    const env = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(112, start);
-                    osc.frequency.exponentialRampToValueAtTime(44, start + 0.24);
-                    env.gain.setValueAtTime(0.0001, start);
-                    env.gain.linearRampToValueAtTime(vol, start + 0.015);
-                    env.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
-                    osc.connect(env);
-                    env.connect(masterGain);
-                    osc.start(start);
-                    osc.stop(start + 0.45);
-                    activeAudioNodes.push(osc);
-                };
-
-                // Soaring D-Major "Lehra Do"-inspired anthem fanfare motif
-                const melody = [
-                    { f: 293.66, t: 0.00, d: 0.34, v: 0.25 }, // D4
-                    { f: 369.99, t: 0.36, d: 0.34, v: 0.27 }, // F#4
-                    { f: 440.00, t: 0.72, d: 0.62, v: 0.30 }, // A4
-                    { f: 493.88, t: 1.40, d: 0.34, v: 0.29 }, // B4
-                    { f: 440.00, t: 1.76, d: 0.32, v: 0.27 }, // A4
-                    { f: 392.00, t: 2.10, d: 0.32, v: 0.27 }, // G4
-                    { f: 369.99, t: 2.44, d: 0.56, v: 0.29 }, // F#4
-                    { f: 392.00, t: 3.08, d: 0.28, v: 0.28 }, // G4
-                    { f: 440.00, t: 3.38, d: 0.28, v: 0.30 }, // A4
-                    { f: 493.88, t: 3.68, d: 0.28, v: 0.32 }, // B4
-                    { f: 587.33, t: 3.98, d: 0.80, v: 0.35 }, // D5
-                    { f: 554.37, t: 4.82, d: 0.24, v: 0.29 }, // C#5
-                    { f: 493.88, t: 5.08, d: 0.24, v: 0.29 }, // B4
-                    { f: 440.00, t: 5.34, d: 0.32, v: 0.31 }, // A4
-                    { f: 587.33, t: 5.68, d: 1.15, v: 0.36 }  // D5 (grand hold)
-                ];
-
-                // Supporting orchestral string chords
-                playChordPad([146.83, 220.00, 293.66], now + 0.00, 1.38, 0.085); // D major
-                playChordPad([196.00, 246.94, 293.66], now + 1.40, 1.62, 0.085); // G major
-                playChordPad([220.00, 277.18, 329.63], now + 3.08, 1.70, 0.080); // A major
-                playChordPad([146.83, 185.00, 220.00, 293.66], now + 4.82, 2.05, 0.095); // Grand D major
-
-                // Marching timpani hits on heroic downbeats
-                [0.00, 1.40, 3.08, 3.98, 5.68].forEach((offset, idx) => {
-                    playTimpani(now + offset, idx === 4 ? 0.42 : 0.28);
-                });
-
-                melody.forEach((note) => {
-                    playBrassNote(note.f, now + note.t, note.d, note.v);
-                });
-
-                // Update hint label while playing
-                const hintEl = document.getElementById('flag-hint');
-                if (hintEl) {
-                    hintEl.textContent = '♪ Lehra Do — EuroSchool Pride';
-                    hintEl.classList.add('playing-pulse');
-                }
-
-                // Clear active state after melody concludes
-                lehraTimeoutId = setTimeout(() => {
-                    const el = document.getElementById('flag-hint');
-                    if (el) {
-                        el.textContent = 'Click flag or press Space for breeze & Lehra Do';
-                        el.classList.remove('playing-pulse');
-                    }
-                    activeAudioNodes = [];
-                    lehraTimeoutId = null;
-                }, 7100);
-            } catch (err) {
-                console.warn('Flag audio playback unavailable:', err);
-            }
-        }
-
-        /**
-         * 4. INTERACTIVE WIND GUST, ROSETTE PETAL CONFETTI & THEME AMBIENT PARTICLES
+         * === 5. CONFETTI BURST & THEME AMBIENT PARTICLES (SNOWFLAKES, EMBERS, LEAVES, STARS) ===
          */
         const sparkleCanvas = document.getElementById('sparkle-canvas');
-        const sCtx = sparkleCanvas.getContext('2d');
-        let particles = [];
+        const sctx = sparkleCanvas.getContext('2d');
+        let confettiParticles = [];
         let ambientParticles = [];
 
         function resizeSparkleCanvas() {
             sparkleCanvas.width = window.innerWidth;
             sparkleCanvas.height = window.innerHeight;
+            seedAmbientParticles();
         }
-        window.addEventListener('resize', resizeSparkleCanvas);
-        resizeSparkleCanvas();
 
         function seedAmbientParticles() {
             ambientParticles = [];
             const mode = activeTheme.ambient;
             if (mode === 'none') return;
 
-            const counts = { snow: 52, embers: 32, leaves: 26, stars: 40 };
+            const counts = { snow: 105, embers: 34, leaves: 26, stars: 44, pixels: 48, hearts: 24, sparkles: 40 };
             const count = counts[mode] || 0;
 
             for (let i = 0; i < count; i++) {
                 ambientParticles.push({
-                    mode,
-                    x: Math.random() * sparkleCanvas.width,
-                    y: Math.random() * sparkleCanvas.height,
-                    size: mode === 'snow' ? 2 + Math.random() * 3.8
-                        : mode === 'embers' ? 1.8 + Math.random() * 3.0
-                        : mode === 'leaves' ? 5 + Math.random() * 6
-                        : 1.5 + Math.random() * 2.6,
-                    vx: mode === 'snow' ? (Math.random() - 0.5) * 0.65
-                        : mode === 'embers' ? (Math.random() - 0.5) * 0.45
-                        : mode === 'leaves' ? 0.35 + Math.random() * 0.55
-                        : (Math.random() - 0.5) * 0.14,
-                    vy: mode === 'snow' ? 0.55 + Math.random() * 1.15
-                        : mode === 'embers' ? -(0.45 + Math.random() * 0.9)
-                        : mode === 'leaves' ? 0.35 + Math.random() * 0.55
-                        : -(0.08 + Math.random() * 0.16),
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    size: mode === 'snow' ? (1.8 + Math.random() * 4.2) : (mode === 'stars' ? (1 + Math.random() * 2.4) : (mode === 'hearts' ? (5 + Math.random() * 5) : (3 + Math.random() * 5))),
+                    vx: mode === 'leaves' ? (0.4 + Math.random() * 0.9) : (mode === 'pixels' ? 0 : (Math.random() - 0.5) * 0.65),
+                    vy: (mode === 'embers' || mode === 'pixels' || mode === 'hearts') ? -(0.55 + Math.random() * 1.15) : ((mode === 'stars' || mode === 'sparkles') ? (Math.random() - 0.5) * 0.3 : (0.75 + Math.random() * 1.4)),
                     phase: Math.random() * Math.PI * 2,
-                    alpha: 0.25 + Math.random() * 0.55,
-                    rotation: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.03
+                    alpha: 0.3 + Math.random() * 0.65,
+                    crystal: mode === 'snow' && Math.random() > 0.72
                 });
             }
         }
 
-        function drawAmbientParticles() {
-            const w = sparkleCanvas.width;
-            const h = sparkleCanvas.height;
-
-            for (let i = 0; i < ambientParticles.length; i++) {
-                const p = ambientParticles[i];
-                p.phase += 0.025;
-                p.x += p.vx + Math.sin(p.phase) * (p.mode === 'stars' ? 0.06 : 0.32);
-                p.y += p.vy;
-                p.rotation += p.vRot;
-
-                // Wrap smoothly across viewport boundaries
-                if (p.y > h + 16) p.y = -12;
-                if (p.y < -16) p.y = h + 12;
-                if (p.x > w + 16) p.x = -12;
-                if (p.x < -16) p.x = w + 12;
-
-                sCtx.save();
-                if (p.mode === 'snow') {
-                    sCtx.globalAlpha = p.alpha;
-                    sCtx.fillStyle = '#FFFFFF';
-                    sCtx.beginPath();
-                    sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    sCtx.fill();
-                } else if (p.mode === 'embers') {
-                    const flicker = 0.65 + 0.35 * Math.sin(p.phase * 2.2);
-                    sCtx.globalAlpha = p.alpha * flicker;
-                    sCtx.fillStyle = i % 2 === 0 ? '#FB923C' : '#FBBF24';
-                    sCtx.beginPath();
-                    sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    sCtx.fill();
-                } else if (p.mode === 'leaves') {
-                    sCtx.translate(p.x, p.y);
-                    sCtx.rotate(p.rotation);
-                    sCtx.globalAlpha = p.alpha * 0.72;
-                    sCtx.fillStyle = i % 2 === 0 ? '#34D399' : '#A3E635';
-                    sCtx.beginPath();
-                    sCtx.ellipse(0, 0, p.size, p.size * 0.42, 0, 0, Math.PI * 2);
-                    sCtx.fill();
-                } else if (p.mode === 'stars') {
-                    const twinkle = 0.3 + 0.7 * Math.abs(Math.sin(p.phase * 1.4));
-                    sCtx.globalAlpha = p.alpha * twinkle;
-                    sCtx.fillStyle = i % 3 === 0 ? '#E9D5FF' : '#FDE68A';
-                    sCtx.beginPath();
-                    sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                    sCtx.fill();
-                }
-                sCtx.restore();
+        function drawCrystalSnowflake(ctx, x, y, r, rot) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.25;
+            for (let i = 0; i < 6; i++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -r);
+                ctx.moveTo(0, -r * 0.6);
+                ctx.lineTo(-r * 0.3, -r * 0.85);
+                ctx.moveTo(0, -r * 0.6);
+                ctx.lineTo(r * 0.3, -r * 0.85);
+                ctx.stroke();
             }
+            ctx.restore();
         }
 
-        function spawnPetalConfetti(originX, originY) {
-            const palette = activeTheme.confetti || [CYAN, INDIGO, '#38BDF8', '#FFFFFF'];
-            for (let i = 0; i < 32; i++) {
+        function spawnPetalConfetti(x, y) {
+            const palette = activeTheme.confetti;
+            for (let i = 0; i < 24; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 2.6 + Math.random() * 6.8;
-                particles.push({
-                    x: originX,
-                    y: originY,
-                    vx: Math.cos(angle) * speed + 1.4,
-                    vy: Math.sin(angle) * speed - 2.4,
-                    w: 11 + Math.random() * 8,
-                    h: 5 + Math.random() * 3.5,
-                    color: palette[i % palette.length],
-                    life: 1,
-                    decay: 0.012 + Math.random() * 0.012,
-                    rotation: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.22
+                const speed = 2.0 + Math.random() * 4.8;
+                confettiParticles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    w: 6 + Math.random() * 7,
+                    h: 3.5 + Math.random() * 3.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.24,
+                    alpha: 1,
+                    color: palette[Math.floor(Math.random() * palette.length)]
                 });
             }
         }
 
         function animateSparkles() {
-            sCtx.clearRect(0, 0, sparkleCanvas.width, sparkleCanvas.height);
+            const w = sparkleCanvas.width;
+            const h = sparkleCanvas.height;
+            sctx.clearRect(0, 0, w, h);
 
-            // Soft theme-matched ambient atmosphere (snow, embers, leaves, stars)
-            drawAmbientParticles();
+            const mode = activeTheme.ambient;
+            const now = Date.now() * 0.002;
 
-            // Render floating rosette parallelogram confetti burst
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
+            ambientParticles.forEach((p) => {
+                p.x += p.vx + (mode === 'snow' || mode === 'leaves' ? Math.sin(now + p.phase) * 0.45 : 0);
+                p.y += p.vy;
+
+                if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+                if (p.y < -20) { p.y = h + 20; p.x = Math.random() * w; }
+                if (p.x > w + 20) p.x = -20;
+                if (p.x < -20) p.x = w + 20;
+
+                sctx.save();
+                if (mode === 'snow') {
+                    sctx.globalAlpha = p.alpha;
+                    if (p.crystal) {
+                        drawCrystalSnowflake(sctx, p.x, p.y, p.size * 1.45, now * 0.3 + p.phase);
+                    } else {
+                        sctx.fillStyle = '#FFFFFF';
+                        sctx.beginPath();
+                        sctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        sctx.fill();
+                    }
+                } else if (mode === 'embers') {
+                    sctx.globalAlpha = p.alpha * (0.65 + 0.35 * Math.sin(now * 2 + p.phase));
+                    sctx.fillStyle = p.phase > 3 ? '#FDE047' : '#FB923C';
+                    sctx.beginPath();
+                    sctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+                    sctx.fill();
+                } else if (mode === 'leaves') {
+                    sctx.globalAlpha = p.alpha * 0.78;
+                    sctx.translate(p.x, p.y);
+                    sctx.rotate(now * 0.5 + p.phase);
+                    sctx.fillStyle = p.phase > 3 ? '#34D399' : '#6EE7B7';
+                    sctx.beginPath();
+                    sctx.ellipse(0, 0, p.size, p.size * 0.45, 0, 0, Math.PI * 2);
+                    sctx.fill();
+                } else if (mode === 'stars') {
+                    sctx.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(now * 1.15 + p.phase));
+                    sctx.fillStyle = p.phase > 3.5 ? '#FDE68A' : '#E9D5FF';
+                    sctx.beginPath();
+                    sctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    sctx.fill();
+                } else if (mode === 'pixels') {
+                    sctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(now * 2.5 + p.phase));
+                    sctx.fillStyle = p.phase > 3.1 ? '#EC4899' : '#22D3EE';
+                    sctx.fillRect(p.x, p.y, p.size, p.size);
+                } else if (mode === 'hearts') {
+                    sctx.globalAlpha = p.alpha * 0.82;
+                    sctx.translate(p.x, p.y);
+                    sctx.fillStyle = p.phase > 3.1 ? '#F472B6' : '#FB7185';
+                    const hs = p.size * 0.6;
+                    sctx.beginPath();
+                    sctx.moveTo(0, hs * 0.6);
+                    sctx.bezierCurveTo(-hs * 1.6, -hs * 0.4, -hs * 0.8, -hs * 1.6, 0, -hs * 0.5);
+                    sctx.bezierCurveTo(hs * 0.8, -hs * 1.6, hs * 1.6, -hs * 0.4, 0, hs * 0.6);
+                    sctx.fill();
+                } else if (mode === 'sparkles') {
+                    sctx.globalAlpha = 0.3 + 0.7 * Math.abs(Math.sin(now * 1.6 + p.phase));
+                    sctx.translate(p.x, p.y);
+                    sctx.rotate(now * 0.4 + p.phase);
+                    sctx.fillStyle = p.phase > 3.2 ? '#2DD4BF' : '#FDE047';
+                    const sp = p.size * 1.1;
+                    sctx.beginPath();
+                    sctx.moveTo(0, -sp);
+                    sctx.lineTo(sp * 0.28, -sp * 0.28);
+                    sctx.lineTo(sp, 0);
+                    sctx.lineTo(sp * 0.28, sp * 0.28);
+                    sctx.lineTo(0, sp);
+                    sctx.lineTo(-sp * 0.28, sp * 0.28);
+                    sctx.lineTo(-sp, 0);
+                    sctx.lineTo(-sp * 0.28, -sp * 0.28);
+                    sctx.closePath();
+                    sctx.fill();
+                }
+                sctx.restore();
+            });
+
+            // Rosette petal confetti bursts
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const p = confettiParticles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += 0.14; // Gentle gravity
-                p.vx *= 0.985;
-                p.rotation += p.vRot;
-                p.life -= p.decay;
+                p.vy += 0.085;
+                p.rot += p.vRot;
+                p.alpha -= 0.017;
 
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
+                if (p.alpha <= 0) {
+                    confettiParticles.splice(i, 1);
                     continue;
                 }
 
-                sCtx.save();
-                sCtx.translate(p.x, p.y);
-                sCtx.rotate(p.rotation);
-                sCtx.globalAlpha = Math.max(0, p.life);
-                sCtx.fillStyle = p.color;
-
-                // Parallelogram petal shape echoing the EuroSchool rosette
-                sCtx.beginPath();
-                sCtx.moveTo(-p.w / 2 + 2.5, -p.h / 2);
-                sCtx.lineTo(p.w / 2 + 2.5, -p.h / 2);
-                sCtx.lineTo(p.w / 2 - 2.5, p.h / 2);
-                sCtx.lineTo(-p.w / 2 - 2.5, p.h / 2);
-                sCtx.closePath();
-                sCtx.fill();
-                sCtx.restore();
+                sctx.save();
+                sctx.translate(p.x, p.y);
+                sctx.rotate(p.rot);
+                sctx.globalAlpha = p.alpha;
+                sctx.fillStyle = p.color;
+                sctx.beginPath();
+                sctx.moveTo(-p.w / 2, -p.h / 2);
+                sctx.lineTo(p.w / 2, -p.h / 2);
+                sctx.lineTo(p.w / 2 + 2.5, p.h / 2);
+                sctx.lineTo(-p.w / 2 + 2.5, p.h / 2);
+                sctx.closePath();
+                sctx.fill();
+                sctx.restore();
             }
 
             requestAnimationFrame(animateSparkles);
         }
 
-        function triggerWindGust(clientX, clientY, shouldPlayAudio = true) {
-            windBoost = Math.min(windBoost + 1.15, 2.3);
+        function triggerWindGust(clientX, clientY) {
+            windBoost = Math.min(windBoost + 1.2, 2.5);
             const rect = flagCanvas.getBoundingClientRect();
             const burstX = clientX || (rect.left + rect.width * 0.55);
             const burstY = clientY || (rect.top + rect.height * 0.48);
             spawnPetalConfetti(burstX, burstY);
 
-            if (shouldPlayAudio) {
-                playLehraDo();
+            // Secret bonus: clicking the main smartboard flag silently adds to your minigame stash!
+            const secretGain = getClickPower() * getPrestigeMultiplier();
+            mgState.flags += secretGain;
+            mgState.totalEarned += secretGain;
+            mgState.totalClicks += 1;
+            checkAchievements();
+            saveMinigame();
+        }
+
+        /**
+         * === 6. HIDDEN MINIGAME: "GRIND FOR EURO FLAGS" ===
+         */
+        const MG_STORAGE_KEY = 'euroschool_flag_grind_v2';
+        let mgTab = 'shop';
+        let mgCombo = 0; // 0 to 100
+        let resetConfirmTimer = null;
+        let resetPending = false;
+        let prestigePending = false;
+        let prestigeConfirmTimer = null;
+
+        const DEFAULT_MG_STATE = {
+            flags: 0,
+            totalEarned: 0,
+            lifetimeEarned: 0,
+            totalClicks: 0,
+            goldenCaught: 0,
+            stars: 0, // Prestige stars (+50% each!)
+            streak: 0,
+            lastDaily: '',
+            activeSkin: 'classic',
+            unlockedSkins: ['classic'],
+            achievements: [],
+            upgrades: {
+                wind: 0,
+                student: 0,
+                fan: 0,
+                principal: 0,
+                printer: 0,
+                robot: 0,
+                boost: 0
+            }
+        };
+
+        let mgState = JSON.parse(JSON.stringify(DEFAULT_MG_STATE));
+
+        const MG_UPGRADES = [
+            { id: 'wind', name: 'Stronger Breeze', desc: '+1 Flag / click', baseCost: 15, scale: 1.42, icon: '💨' },
+            { id: 'student', name: 'Class Monitor', desc: '+1 Flag / sec', baseCost: 35, scale: 1.48, icon: '🧑‍🎓' },
+            { id: 'fan', name: 'Smartboard Fan', desc: '+5 Flags / sec', baseCost: 160, scale: 1.52, icon: '🌀' },
+            { id: 'principal', name: 'Golden Finial', desc: '+12 Flags / click', baseCost: 380, scale: 1.55, icon: '🏆' },
+            { id: 'printer', name: 'Flag Printer', desc: '+20 Flags / sec', baseCost: 900, scale: 1.58, icon: '🖨️' },
+            { id: 'robot', name: 'Auto FlagBot', desc: '+65 Flags / sec', baseCost: 2600, scale: 1.62, icon: '🤖' },
+            { id: 'boost', name: 'Principal Blessing', desc: '+100 Flags / click', baseCost: 5500, scale: 1.68, icon: '👑' }
+        ];
+
+        const MG_SKINS = [
+            { id: 'classic', name: 'Classic Euro', req: 0, reqLabel: 'Starter', p1: '#26328C', p2: '#008FD5', bg: '#FFFFFF' },
+            { id: 'christmas', name: 'Candy Christmas', req: 200, reqLabel: '200 total flags', p1: '#DC2626', p2: '#15803D', bg: '#FEF9C3' },
+            { id: 'rumi', name: 'Rumi Midnight', req: 1000, reqLabel: '1,000 total flags', p1: '#7E22CE', p2: '#F59E0B', bg: '#1E1B4B' },
+            { id: 'golden', name: 'Golden Royal', req: 3500, reqLabel: '3,500 total flags', p1: '#D97706', p2: '#FDE047', bg: '#451A03' },
+            { id: 'cyber', name: 'Cyber Neon', req: 10000, reqLabel: '10,000 lifetime', p1: '#06B6D4', p2: '#EC4899', bg: '#09090B' }
+        ];
+
+        const MG_ACHIEVEMENTS = [
+            { id: 'first', name: 'First Breeze', desc: 'Click the flag once', bonus: 15, check: (s) => s.totalClicks >= 1 },
+            { id: 'hundred', name: 'Century Club', desc: 'Earn 100 total flags', bonus: 50, check: (s) => s.lifetimeEarned >= 100 },
+            { id: 'clicker', name: 'Speed Tapper', desc: 'Click 100 times', bonus: 120, check: (s) => s.totalClicks >= 100 },
+            { id: 'thousand', name: 'Flag Hoarder', desc: 'Earn 1,000 total flags', bonus: 250, check: (s) => s.lifetimeEarned >= 1000 },
+            { id: 'golden', name: 'Lucky Catch', desc: 'Catch a Golden Flag', bonus: 200, check: (s) => s.goldenCaught >= 1 },
+            { id: 'upgrades', name: 'Smart Investor', desc: 'Own 10 total upgrades', bonus: 300, check: (s) => Object.values(s.upgrades).reduce((a, b) => a + b, 0) >= 10 },
+            { id: 'prestige', name: 'Honor Graduate', desc: 'Prestige for a Gold Star', bonus: 500, check: (s) => s.stars >= 1 },
+            { id: 'legend', name: 'Euro Legend', desc: 'Earn 25,000 lifetime flags', bonus: 1500, check: (s) => s.lifetimeEarned >= 25000 }
+        ];
+
+        function loadMinigame() {
+            try {
+                const raw = localStorage.getItem(MG_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    mgState = Object.assign(JSON.parse(JSON.stringify(DEFAULT_MG_STATE)), parsed);
+                    mgState.upgrades = Object.assign({}, DEFAULT_MG_STATE.upgrades, parsed.upgrades || {});
+                    mgState.lifetimeEarned = Math.max(mgState.lifetimeEarned || 0, mgState.totalEarned || 0);
+                }
+            } catch (e) {}
+        }
+
+        function saveMinigame() {
+            try {
+                localStorage.setItem(MG_STORAGE_KEY, JSON.stringify(mgState));
+            } catch (e) {}
+        }
+
+        function getClickPower() {
+            return 1 + (mgState.upgrades.wind || 0) * 1 + (mgState.upgrades.principal || 0) * 12 + (mgState.upgrades.boost || 0) * 100;
+        }
+
+        function getAutoPower() {
+            return (mgState.upgrades.student || 0) * 1 + (mgState.upgrades.fan || 0) * 5 + (mgState.upgrades.printer || 0) * 20 + (mgState.upgrades.robot || 0) * 65;
+        }
+
+        function getPrestigeMultiplier() {
+            return 1 + (mgState.stars || 0) * 0.5;
+        }
+
+        function getComboMultiplier() {
+            if (mgCombo >= 88) return 5;
+            if (mgCombo >= 62) return 3;
+            if (mgCombo >= 30) return 2;
+            return 1;
+        }
+
+        function getUpgradeCost(u) {
+            return Math.floor(u.baseCost * Math.pow(u.scale, mgState.upgrades[u.id] || 0));
+        }
+
+        function getRank(total) {
+            if (total >= 25000) return 'Euro Flag Legend 👑';
+            if (total >= 5000) return 'Head Boy / Girl 🌟';
+            if (total >= 1500) return 'Flag Captain 🚩';
+            if (total >= 300) return 'Class Monitor 📚';
+            return 'New Student 🎒';
+        }
+
+        function buildRosetteSvg(skin) {
+            let petals = '';
+            for (let i = 0; i < 12; i++) {
+                const deg = i * 30;
+                const fill = i % 2 === 0 ? skin.p1 : skin.p2;
+                petals += `<polygon points="50,36 59,24 57,6 47,16" fill="${fill}" transform="rotate(${deg} 50 50)"/>`;
+            }
+            return `
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                    <circle cx="50" cy="50" r="48" fill="${skin.bg}" stroke="${skin.p2}" stroke-width="3"/>
+                    ${petals}
+                    <circle cx="50" cy="50" r="10" fill="${skin.bg}"/>
+                </svg>
+            `;
+        }
+
+        function openMinigameModal() {
+            const modal = document.getElementById('minigame-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderMinigame();
+            scheduleGoldenFlag();
+        }
+
+        function closeMinigameModal() {
+            const modal = document.getElementById('minigame-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setMinigameTab(tab) {
+            mgTab = tab;
+            renderMinigame();
+        }
+
+        function spawnFloatingPop(text, isGold) {
+            const stage = document.getElementById('mg-stage');
+            if (!stage) return;
+            const pop = document.createElement('span');
+            pop.textContent = text;
+            pop.className = `float-pop pointer-events-none absolute font-mono font-black z-30 ${isGold ? 'text-amber-300 text-lg drop-shadow-[0_0_8px_rgba(251,191,36,0.9)]' : 'text-sm theme-accent-soft'}`;
+            pop.style.left = `${50 + (Math.random() - 0.5) * 28}%`;
+            pop.style.top = '54%';
+            stage.appendChild(pop);
+            setTimeout(() => pop.remove(), 800);
+        }
+
+        function checkAchievements() {
+            let unlockedAny = false;
+            MG_ACHIEVEMENTS.forEach((ach) => {
+                if (!mgState.achievements.includes(ach.id) && ach.check(mgState)) {
+                    mgState.achievements.push(ach.id);
+                    const reward = Math.floor(ach.bonus * getPrestigeMultiplier());
+                    mgState.flags += reward;
+                    mgState.totalEarned += reward;
+                    mgState.lifetimeEarned += reward;
+                    unlockedAny = true;
+                    spawnFloatingPop(`🏆 ${ach.name}! +${reward}`, true);
+                }
+            });
+
+            MG_SKINS.forEach((sk) => {
+                if (!mgState.unlockedSkins.includes(sk.id) && mgState.lifetimeEarned >= sk.req) {
+                    mgState.unlockedSkins.push(sk.id);
+                }
+            });
+            return unlockedAny;
+        }
+
+        function clickGrindFlag() {
+            mgCombo = Math.min(100, mgCombo + 11);
+            const isCrit = Math.random() < 0.08;
+            const comboMult = getComboMultiplier();
+            const rawGain = getClickPower() * getPrestigeMultiplier() * comboMult * (isCrit ? 3 : 1);
+            const gain = Math.round(rawGain);
+
+            mgState.flags += gain;
+            mgState.totalEarned += gain;
+            mgState.lifetimeEarned += gain;
+            mgState.totalClicks += 1;
+
+            const btn = document.getElementById('mg-flag-btn');
+            if (btn) {
+                btn.classList.remove('flag-pop-anim');
+                void btn.offsetWidth;
+                btn.classList.add('flag-pop-anim');
+            }
+
+            spawnFloatingPop(isCrit ? `CRIT +${gain}! ✨` : `+${gain} 🚩`, isCrit || comboMult >= 3);
+            checkAchievements();
+            saveMinigame();
+            renderMinigame();
+        }
+
+        function buyUpgrade(id) {
+            const u = MG_UPGRADES.find((item) => item.id === id);
+            if (!u) return;
+            const cost = getUpgradeCost(u);
+            if (mgState.flags < cost) return;
+            mgState.flags -= cost;
+            mgState.upgrades[id] = (mgState.upgrades[id] || 0) + 1;
+            checkAchievements();
+            saveMinigame();
+            renderMinigame();
+        }
+
+        function equipSkin(skinId) {
+            if (!mgState.unlockedSkins.includes(skinId)) return;
+            mgState.activeSkin = skinId;
+            saveMinigame();
+            renderMinigame();
+        }
+
+        function claimDailyBonus() {
+            const today = new Date().toISOString().slice(0, 10);
+            if (mgState.lastDaily === today) return;
+            mgState.lastDaily = today;
+            mgState.streak = (mgState.streak || 0) + 1;
+            const bonus = Math.floor((25 + Math.min(mgState.streak, 7) * 10) * getPrestigeMultiplier());
+            mgState.flags += bonus;
+            mgState.totalEarned += bonus;
+            mgState.lifetimeEarned += bonus;
+            spawnFloatingPop(`Daily +${bonus} 🚩`, true);
+            checkAchievements();
+            saveMinigame();
+            renderMinigame();
+        }
+
+        function handlePrestige() {
+            if (mgState.totalEarned < 5000) return;
+            if (!prestigePending) {
+                prestigePending = true;
+                clearTimeout(prestigeConfirmTimer);
+                prestigeConfirmTimer = setTimeout(() => { prestigePending = false; renderMinigame(); }, 3500);
+                renderMinigame();
+                return;
+            }
+            prestigePending = false;
+            clearTimeout(prestigeConfirmTimer);
+
+            const starsGained = Math.max(1, Math.floor(mgState.totalEarned / 5000));
+            mgState.stars += starsGained;
+            mgState.flags = 0;
+            mgState.totalEarned = 0;
+            mgState.upgrades = JSON.parse(JSON.stringify(DEFAULT_MG_STATE.upgrades));
+            checkAchievements();
+            saveMinigame();
+            spawnFloatingPop(`⭐ +${starsGained} Gold Star!`, true);
+            renderMinigame();
+        }
+
+        function handleResetClick() {
+            const btn = document.getElementById('mg-reset-btn');
+            if (!resetPending) {
+                resetPending = true;
+                btn.textContent = 'Click again to confirm!';
+                clearTimeout(resetConfirmTimer);
+                resetConfirmTimer = setTimeout(() => {
+                    resetPending = false;
+                    btn.textContent = 'Reset Progress';
+                }, 3500);
+                return;
+            }
+            resetPending = false;
+            clearTimeout(resetConfirmTimer);
+            btn.textContent = 'Reset Progress';
+            mgState = JSON.parse(JSON.stringify(DEFAULT_MG_STATE));
+            mgCombo = 0;
+            saveMinigame();
+            renderMinigame();
+        }
+
+        // Golden Flag random bonus event inside minigame stage
+        let goldenTimeout = null;
+        let goldenHideTimeout = null;
+
+        function scheduleGoldenFlag() {
+            clearTimeout(goldenTimeout);
+            goldenTimeout = setTimeout(() => {
+                const modal = document.getElementById('minigame-modal');
+                if (!modal || modal.classList.contains('hidden')) return;
+                const el = document.getElementById('mg-golden-flag');
+                if (!el) return;
+                el.style.top = `${16 + Math.random() * 52}%`;
+                el.style.left = `${12 + Math.random() * 58}%`;
+                el.classList.remove('hidden');
+                goldenHideTimeout = setTimeout(() => {
+                    el.classList.add('hidden');
+                    scheduleGoldenFlag();
+                }, 6500);
+            }, 14000 + Math.random() * 14000);
+        }
+
+        function catchGoldenFlag() {
+            const el = document.getElementById('mg-golden-flag');
+            el.classList.add('hidden');
+            clearTimeout(goldenHideTimeout);
+            const bonus = Math.max(75, Math.floor((getClickPower() * 25 + getAutoPower() * 10) * getPrestigeMultiplier()));
+            mgState.flags += bonus;
+            mgState.totalEarned += bonus;
+            mgState.lifetimeEarned += bonus;
+            mgState.goldenCaught += 1;
+            spawnFloatingPop(`✨ GOLDEN +${bonus}!`, true);
+            checkAchievements();
+            saveMinigame();
+            renderMinigame();
+            scheduleGoldenFlag();
+        }
+
+        function renderMinigame() {
+            const countEl = document.getElementById('mg-count');
+            if (!countEl) return;
+
+            const pMult = getPrestigeMultiplier();
+            const cMult = getComboMultiplier();
+
+            countEl.textContent = Math.floor(mgState.flags).toLocaleString();
+            document.getElementById('mg-per-click').textContent = `+${Math.round(getClickPower() * pMult * cMult).toLocaleString()} / click`;
+            document.getElementById('mg-per-sec').textContent = `+${Math.round(getAutoPower() * pMult).toLocaleString()} / sec`;
+            document.getElementById('mg-rank').textContent = `Rank: ${getRank(mgState.lifetimeEarned)}`;
+
+            const multBadge = document.getElementById('mg-mult-badge');
+            const starsPill = document.getElementById('mg-stars-pill');
+            if (mgState.stars > 0) {
+                multBadge.textContent = `x${pMult.toFixed(1)} ⭐`;
+                multBadge.classList.remove('hidden');
+                starsPill.textContent = `⭐ ${mgState.stars}`;
+                starsPill.classList.remove('hidden');
+            } else {
+                multBadge.classList.add('hidden');
+                starsPill.classList.add('hidden');
+            }
+
+            // Combo bar
+            document.getElementById('mg-combo-bar').style.width = `${mgCombo}%`;
+            document.getElementById('mg-combo-label').textContent = cMult === 1 ? 'x1 Normal' : (cMult === 2 ? 'x2 Breezy!' : (cMult === 3 ? 'x3 Gusty!' : 'x5 STORM!'));
+
+            // Active Skin SVG
+            const activeSkinObj = MG_SKINS.find((s) => s.id === mgState.activeSkin) || MG_SKINS[0];
+            document.getElementById('mg-flag-svg-wrap').innerHTML = buildRosetteSvg(activeSkinObj);
+
+            // Daily Bonus Button
+            const today = new Date().toISOString().slice(0, 10);
+            const dailyBtn = document.getElementById('mg-daily-btn');
+            if (mgState.lastDaily === today) {
+                dailyBtn.textContent = `Daily Claimed ✓ (Streak: ${mgState.streak})`;
+                dailyBtn.disabled = true;
+                dailyBtn.className = 'w-full sm:w-auto px-4 py-2 rounded-xl bg-white/10 text-white/50 text-xs font-bold cursor-not-allowed';
+            } else {
+                const nextBonus = Math.floor((25 + Math.min((mgState.streak || 0) + 1, 7) * 10) * pMult);
+                dailyBtn.textContent = `Claim Daily Bonus (+${nextBonus} 🚩)`;
+                dailyBtn.disabled = false;
+                dailyBtn.className = 'w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-extrabold transition-all cursor-pointer shadow-lg';
+            }
+
+            // Stats line
+            document.getElementById('mg-stats-line').textContent =
+                `Lifetime: ${Math.floor(mgState.lifetimeEarned).toLocaleString()} • Clicks: ${mgState.totalClicks.toLocaleString()} • Golden: ${mgState.goldenCaught}`;
+
+            // Sub-tab active highlight
+            ['shop', 'skins', 'badges'].forEach((t) => {
+                const btn = document.getElementById(`mg-tab-${t}`);
+                btn.className = t === mgTab
+                    ? 'flex-1 py-2 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-slate-900 shadow-sm'
+                    : 'flex-1 py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer text-white/70 hover:bg-white/10';
+            });
+
+            // Panel body
+            const panel = document.getElementById('mg-panel-content');
+            if (mgTab === 'shop') {
+                panel.innerHTML = MG_UPGRADES.map((u) => {
+                    const cost = getUpgradeCost(u);
+                    const owned = mgState.upgrades[u.id] || 0;
+                    const canAfford = mgState.flags >= cost;
+                    return `
+                        <button onclick="buyUpgrade('${u.id}')" ${canAfford ? '' : 'disabled'}
+                            class="flex items-center justify-between p-2.5 sm:p-3 rounded-xl border text-left transition-all ${canAfford ? 'bg-white/10 hover:bg-white/20 border-white/20 cursor-pointer' : 'bg-white/[0.03] border-white/10 opacity-50 cursor-not-allowed'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-xl shrink-0">${u.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-bold text-white truncate">${u.name} <span class="text-[10px] text-white/60">Lv.${owned}</span></div>
+                                    <div class="text-[10px] sm:text-[11px] theme-accent-soft">${u.desc}</div>
+                                </div>
+                            </div>
+                            <span class="shrink-0 ml-2 px-2.5 py-1 rounded-lg bg-black/35 font-mono text-xs font-bold text-white">
+                                ${cost.toLocaleString()} 🚩
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+            } else if (mgTab === 'skins') {
+                panel.innerHTML = MG_SKINS.map((sk) => {
+                    const unlocked = mgState.unlockedSkins.includes(sk.id);
+                    const equipped = mgState.activeSkin === sk.id;
+                    return `
+                        <button onclick="equipSkin('${sk.id}')" ${unlocked ? '' : 'disabled'}
+                            class="flex items-center justify-between p-2.5 sm:p-3 rounded-xl border text-left transition-all ${equipped ? 'bg-white/20 border-amber-300/70' : (unlocked ? 'bg-white/10 hover:bg-white/15 border-white/15 cursor-pointer' : 'bg-white/[0.03] border-white/10 opacity-50 cursor-not-allowed')}">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 shrink-0">${buildRosetteSvg(sk)}</div>
+                                <div>
+                                    <div class="text-xs sm:text-sm font-bold text-white">${sk.name}</div>
+                                    <div class="text-[10px] sm:text-[11px] text-white/60">${unlocked ? 'Unlocked' : `Unlock: ${sk.reqLabel}`}</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${equipped ? 'bg-amber-400 text-amber-950' : (unlocked ? 'bg-white/15 text-white' : 'bg-black/30 text-white/50')}">
+                                ${equipped ? 'Equipped' : (unlocked ? 'Equip' : 'Locked')}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+            } else {
+                const canPrestige = mgState.totalEarned >= 5000;
+                const starsNext = Math.max(1, Math.floor(mgState.totalEarned / 5000));
+                const prestigeCard = `
+                    <div class="p-3 rounded-xl border border-amber-300/35 bg-gradient-to-r from-amber-500/15 to-purple-500/15 flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <div>
+                            <div class="text-xs sm:text-sm font-black text-amber-200">⭐ New School Year (Prestige)</div>
+                            <div class="text-[10px] sm:text-[11px] text-white/75">Resets run flags &amp; upgrades for <strong>+${starsNext} Gold Star${starsNext > 1 ? 's' : ''}</strong> (+50% all flags forever).</div>
+                        </div>
+                        <button onclick="handlePrestige()" ${canPrestige ? '' : 'disabled'}
+                            class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all ${canPrestige ? 'bg-amber-400 hover:bg-amber-300 text-amber-950 cursor-pointer shadow-md' : 'bg-white/10 text-white/40 cursor-not-allowed'}">
+                            ${prestigePending ? 'Confirm Prestige!' : (canPrestige ? `Prestige (+${starsNext} ⭐)` : 'Need 5,000 Run Flags')}
+                        </button>
+                    </div>
+                `;
+                const achList = MG_ACHIEVEMENTS.map((a) => {
+                    const done = mgState.achievements.includes(a.id);
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl border ${done ? 'bg-emerald-500/15 border-emerald-400/35' : 'bg-white/[0.03] border-white/10 opacity-65'}">
+                            <div>
+                                <div class="text-xs font-bold text-white">${done ? '✅' : '🔒'} ${a.name}</div>
+                                <div class="text-[10px] text-white/65">${a.desc}</div>
+                            </div>
+                            <span class="text-[11px] font-mono font-bold ${done ? 'text-emerald-300' : 'text-white/50'}">+${a.bonus} 🚩</span>
+                        </div>
+                    `;
+                }).join('');
+                panel.innerHTML = prestigeCard + achList;
             }
         }
 
+        // Auto-grind income every second & smooth combo decay
+        setInterval(() => {
+            const autoGain = getAutoPower() * getPrestigeMultiplier();
+            if (autoGain > 0) {
+                mgState.flags += autoGain;
+                mgState.totalEarned += autoGain;
+                mgState.lifetimeEarned += autoGain;
+                checkAchievements();
+                saveMinigame();
+            }
+            const mgModal = document.getElementById('minigame-modal');
+            if (mgModal && !mgModal.classList.contains('hidden')) {
+                renderMinigame();
+            }
+        }, 1000);
+
+        setInterval(() => {
+            if (mgCombo > 0) {
+                mgCombo = Math.max(0, mgCombo - 2.6);
+                const bar = document.getElementById('mg-combo-bar');
+                const lbl = document.getElementById('mg-combo-label');
+                if (bar && lbl) {
+                    bar.style.width = `${mgCombo}%`;
+                    const cMult = getComboMultiplier();
+                    lbl.textContent = cMult === 1 ? 'x1 Normal' : (cMult === 2 ? 'x2 Breezy!' : (cMult === 3 ? 'x3 Gusty!' : 'x5 STORM!'));
+                }
+            }
+        }, 140);
+
+        /**
+         * === 7. GLOBAL EVENTS & BOOTSTRAP ===
+         */
         document.getElementById('flag-wrapper').addEventListener('click', (e) => {
-            triggerWindGust(e.clientX, e.clientY, true);
+            triggerWindGust(e.clientX, e.clientY);
         });
 
         window.addEventListener('keydown', (e) => {
-            const modal = document.getElementById('stories-modal');
-            const isModalOpen = modal && !modal.classList.contains('hidden');
+            const storiesModal = document.getElementById('stories-modal');
+            const isStoriesOpen = storiesModal && !storiesModal.classList.contains('hidden');
+            const mgModal = document.getElementById('minigame-modal');
+            const isMgOpen = mgModal && !mgModal.classList.contains('hidden');
 
-            if (e.code === 'Escape' && isModalOpen) {
-                closeStoriesModal();
+            if (e.code === 'Escape') {
+                if (isMgOpen) closeMinigameModal();
+                else if (isStoriesOpen) closeStoriesModal();
                 return;
             }
-            if (e.code === 'Space' && !isModalOpen) {
+            if ((e.key === 'g' || e.key === 'G') && !isStoriesOpen) {
+                if (isMgOpen) closeMinigameModal();
+                else openMinigameModal();
+                return;
+            }
+            if (e.code === 'Space' && !isStoriesOpen && !isMgOpen) {
                 e.preventDefault();
-                triggerWindGust(undefined, undefined, true);
+                triggerWindGust(undefined, undefined);
             }
         });
 
-        // Boot everything cleanly after page load
+        window.addEventListener('resize', () => {
+            resizeFlagCanvas();
+            resizeSparkleCanvas();
+        });
+
         window.onload = function () {
+            loadMinigame();
             resizeFlagCanvas();
             resizeSparkleCanvas();
             initTheme();
@@ -1338,7 +2392,7 @@
             animateSparkles();
             renderEpisodeButtons();
 
-            // Re-render flag wordmark once Google Fonts finish loading
+            // Redraw crisp EuroSchool wordmark once web fonts load
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => {
                     drawOfficialEuroSchoolFlag();
